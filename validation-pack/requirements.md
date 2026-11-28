@@ -169,6 +169,14 @@ that a drafted item holds no real information.** The software cannot know that.
 | REQ-063 | While drafting, open neither database and make no network connection, never change or delete a file it is given or overwrite any file, and repeat no value from the exported items in a message. |
 | REQ-064 | Keep with a planted error drafted this way a record of its origin and of both checks that cannot be changed, that the log's commitment to that planted error covers, and that holds nothing identifying the original. Refuse to import a working file. |
 
+### Handing over tickets
+
+See [ADR-011](../docs/adr/0011-changes-from-the-second-use-case.md).
+
+| ID | The software shall |
+| --- | --- |
+| REQ-065 | Where an application asks to be told, hand over each ticket together with the reviewer named for its submission, and put neither the reviewer nor the key on the ticket. |
+
 ## Deployment duties
 
 For each duty, record how you meet it and how you tested it. Where the tool's design records

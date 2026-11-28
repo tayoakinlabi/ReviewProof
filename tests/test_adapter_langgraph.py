@@ -383,3 +383,57 @@ def test_the_python_in_the_langgraph_guide_runs(tmp_path, monkeypatch, offline):
     namespace = {}
     exec(compile(snippet, "langgraph.md", "exec"), namespace)  # noqa: S102
     assert namespace["written"] == ["QMS-401"]
+
+
+# ----------------------------------------------------------------- failed resumes (ADR-011)
+# What the guide says happens after a resume that failed.
+
+
+def offered(world):
+    return world.agent.step.resume_command(world.agent.app, world.agent.config)
+
+
+def decided(make, decision="approve"):
+    world = started(make)
+    token = world.real_token(PROPOSAL)
+    final = None
+    if decision == "edit":
+        final = {**world.queue[token], "root_cause": "Corrected."}
+        world.edits[json.dumps(["thread-1", "call-0"])] = final
+    world.decide(token, decision, final)
+    return world
+
+
+def test_a_pause_whose_write_failed_is_offered_again_and_not_written_again(make, offline):
+    world = decided(make)
+    world.failure = ConnectionError("the target is down")
+    with pytest.raises(ConnectionError):
+        world.agent.resume()
+    for _ in range(2):
+        command = offered(world)
+        assert command is not None
+        with pytest.raises(TransitionError, match="execution has already been requested"):
+            world.agent.app.invoke(command, world.agent.config)
+    assert len(world.written) == 1  # the one that failed
+
+
+@pytest.mark.parametrize("broken", ["the database", "the edit"])
+def test_a_failure_before_the_write_leaves_it_to_the_next_resume(make, offline, broken):
+    world = decided(make, "edit" if broken == "the edit" else "approve")
+    name = "_open" if broken == "the database" else "_approved_payload"
+    real = getattr(world.tool, name)
+
+    def unavailable(*arguments):
+        raise ConnectionError(f"{broken} cannot be reached")
+
+    setattr(world.tool, name, unavailable)
+    with pytest.raises(ConnectionError):
+        world.agent.resume()
+    assert world.written == []
+    setattr(world.tool, name, real)
+    command = offered(world)
+    assert command is not None
+    world.agent.app.invoke(command, world.agent.config)
+    assert len(world.written) == 1 and offered(world) is None
+    if broken == "the edit":
+        assert world.written[0]["root_cause"] == "Corrected."

@@ -9,7 +9,7 @@ passed: for that, make a record from a test run, as the
 Nor does a tag show that the tests are enough for your use. The deployment duties have
 no tests here: they are yours to test.
 
-64 requirements, 287 tagged tests. A test may cover several requirements, and may run with several inputs.
+65 requirements, 290 tagged tests. A test may cover several requirements, and may run with several inputs.
 
 ## REQ-001
 
@@ -738,3 +738,13 @@ Keep with a planted error drafted this way a record of its origin and of both ch
   - `test_wrong_provenance_is_not_imported`
 - [`tests/test_planted_records.py`](../tests/test_planted_records.py)
   - `test_the_register_shows_which_were_drafted_from_real_output`
+
+## REQ-065
+
+Where an application asks to be told, hand over each ticket together with the reviewer named for its submission, and put neither the reviewer nor the key on the ticket.
+
+- [`tests/test_adapter_tool.py`](../tests/test_adapter_tool.py)
+  - `test_enqueue_for_is_told_the_submissions_reviewer_with_each_ticket`
+  - `test_without_a_reviewer_function_enqueue_for_is_told_none`
+- [`tests/test_adapters.py`](../tests/test_adapters.py)
+  - `test_the_gate_decorator_can_say_who_each_ticket_is_for`

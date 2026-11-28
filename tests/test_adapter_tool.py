@@ -7,12 +7,16 @@ without question, and the tool can be run with no pause.
 
 import contextlib
 import copy
+import dataclasses
 import json
+import re
+import textwrap
+from pathlib import Path
 
 import pytest
 from conformance import PROPOSAL, AdapterConformance, Harness, World
 
-from reviewproof import CallState, GuardError, OversightError
+from reviewproof import CallState, GuardError, OversightError, Ticket
 from reviewproof.adapters.tool import NOT_APPROVED, ReviewedTool, ReviewPending
 
 
@@ -262,3 +266,121 @@ def test_bad_settings(world, broken):
     settings[broken] = None
     with pytest.raises(OversightError, match=broken):
         ReviewedTool(settings.pop("open_oversight"), settings.pop("write"), **settings)
+
+
+# ----------------------------------------------------------------- enqueue_for (ADR-011)
+
+
+def tool_with(world, **hand_over):
+    return ReviewedTool(world.tool._open, world.write, target_argument="record_id", **hand_over)
+
+
+@pytest.mark.req("REQ-065")
+def test_enqueue_for_is_told_the_submissions_reviewer_with_each_ticket(world):
+    handed, asked = [], []
+
+    def reviewer(key):
+        asked.append(key)
+        return "r-7"
+
+    tool = tool_with(world, enqueue_for=lambda t, who: handed.append((t, who)), reviewer=reviewer)
+    tool.submit("k", PROPOSAL)
+    assert len(handed) == 2 and {who for _, who in handed} == {"r-7"}
+    assert len(asked) == 1  # once for each submission, not once for each ticket
+    first = sorted(t.token for t, _ in handed)
+    handed.clear()
+    tool.submit("k", PROPOSAL)  # a repeat hands over every ticket again
+    assert sorted(t.token for t, _ in handed) == first and len(asked) == 2
+    assert {who for _, who in handed} == {"r-7"}
+    # The reviewer and the key go to the application alone.
+    assert [f.name for f in dataclasses.fields(Ticket)] == ["token", "payload"]
+    for ticket, _ in handed:
+        assert "r-7" not in json.dumps(dict(ticket.payload))
+
+
+@pytest.mark.req("REQ-065")
+def test_without_a_reviewer_function_enqueue_for_is_told_none(world):
+    handed = []
+    tool_with(world, enqueue_for=lambda t, who: handed.append(who)).submit("k", PROPOSAL)
+    assert handed == [None, None]
+
+
+def test_enqueue_still_gets_the_ticket_alone(world):
+    handed = []
+    tool = tool_with(world, enqueue=handed.append, reviewer=lambda key: "r-7")
+    tool.submit("k", PROPOSAL)
+    assert len(handed) == 2 and all(isinstance(t, Ticket) for t in handed)
+
+
+@pytest.mark.parametrize(
+    ("hand_over", "message"),
+    [
+        ({}, "exactly one of enqueue and enqueue_for"),
+        ({"enqueue": print, "enqueue_for": print}, "exactly one of enqueue and enqueue_for"),
+        ({"enqueue_for": "queue"}, "enqueue_for must be a function"),
+        ({"enqueue": "queue"}, "enqueue must be a function"),
+    ],
+    ids=["neither", "both", "bad enqueue_for", "bad enqueue"],
+)
+def test_exactly_one_way_of_handing_over_is_accepted(world, hand_over, message):
+    with pytest.raises(OversightError, match=message):
+        tool_with(world, **hand_over)
+
+
+# ----------------------------------------------------------------- keeping edits (ADR-011)
+
+GUIDE = Path(__file__).parents[1] / "docs" / "guides" / "integration.md"
+
+
+def the_guides_code_for_edits():
+    text = GUIDE.read_text(encoding="utf-8")
+    blocks = re.findall(r"^ +```python\n(.*?)^ +```$", text, flags=re.MULTILINE | re.DOTALL)
+    [code] = [textwrap.dedent(b) for b in blocks if "def approved_payload" in b]
+    return code
+
+
+def edit_both(world, namespace, order):
+    """Edit the real and the planted ticket in ``order``, running the guide's code for each:
+    all of it the first time, then only what it says to run after every edit.
+    """
+    code = the_guides_code_for_edits()
+    after_every_edit = code.split("# After every edit")[1].split("def approved_payload")[0]
+    real, planted = world.tickets()
+    tokens = {"real": real, "planted": planted}
+    for number, which in enumerate(order):
+        token = tokens[which]
+        shown = world.queue[token]
+        edited = {**shown, "root_cause": f"Corrected on the {which} ticket"}
+        world.reviews.shown(token, "r-1")
+        world.reviews.decided(token, "r-1", "edit", final_payload=edited)
+        namespace.update(oversight=world.reviews, token=token, ticket_payload=shown, edited=edited)
+        part = code if number == 0 else "#" + after_every_edit
+        exec(compile(part, str(GUIDE), "exec"), namespace)  # noqa: S102
+
+
+@pytest.mark.parametrize("order", [("real", "planted"), ("planted", "real")], ids="-".join)
+def test_the_guides_code_for_edits_gives_the_agent_the_real_edit(world, order):
+    namespace = {}
+    world.tool = world.make_tool(
+        approved_payload=lambda key, proposal: namespace["approved_payload"](key, proposal)
+    )
+    world.tool.submit("k", PROPOSAL)
+    edit_both(world, namespace, order)
+    outcome = world.tool.run("k", PROPOSAL)
+    assert outcome.executed and outcome.edited_fields == ("root_cause",)
+    [written] = world.written
+    assert written["root_cause"] == "Corrected on the real ticket"
+    assert len(namespace["edits"]) == 1 and len(namespace["edits"]["k"]) == 2
+
+
+def test_keeping_the_latest_edit_per_key_fails_with_nothing_executed(world):
+    """What the guide warns against."""
+    namespace = {}
+    world.tool = world.make_tool(
+        approved_payload=lambda key, proposal: namespace["edits"][key][-1][1]
+    )
+    world.tool.submit("k", PROPOSAL)
+    edit_both(world, namespace, ("real", "planted"))
+    with pytest.raises(GuardError, match="not the one that was approved"):
+        world.tool.run("k", PROPOSAL)
+    assert world.written == []

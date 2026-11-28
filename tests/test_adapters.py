@@ -176,3 +176,28 @@ def test_adapters_do_not_import_the_api_at_run_time():
     if source.is_file():
         assert "if TYPE_CHECKING:\n    from reviewproof.api" in source.read_text("utf-8")
     assert Item
+
+
+# ----------------------------------------------------------------- enqueue_for (ADR-011)
+
+
+@pytest.mark.req("REQ-065")
+@pytest.mark.parametrize("named", ["r-3", None])
+def test_the_gate_decorator_can_say_who_each_ticket_is_for(ov, named):
+    handed = []
+    reviewer = None if named is None else (lambda: named)
+    wrap = ov.gate(
+        enqueue_for=lambda t, who: handed.append((t, who)),
+        target_id=lambda: "QMS-REC-0100",
+        reviewer=reviewer,
+    )
+    wrap(lambda: ITEMS[0])()
+    assert handed and {who for _, who in handed} == {named}
+
+
+@pytest.mark.parametrize(
+    "hand_over", [{}, {"enqueue": print, "enqueue_for": print}], ids=["neither", "both"]
+)
+def test_the_gate_decorator_takes_exactly_one_of_the_two(ov, hand_over):
+    with pytest.raises(OversightError, match="exactly one of enqueue and enqueue_for"):
+        ov.gate(target_id=lambda: "rec", **hand_over)

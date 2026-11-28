@@ -9,7 +9,7 @@ forged or repeated resume, a replayed checkpoint or a standing approval cannot g
 That protects only writes made through here: never give the agent your write function itself.
 
 Nothing here returns a ticket, a token or planted content to its caller. Tickets go to
-``enqueue`` and nowhere else.
+``enqueue`` or ``enqueue_for`` and nowhere else.
 """
 
 from __future__ import annotations
@@ -22,6 +22,7 @@ from contextlib import AbstractContextManager
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
+from reviewproof.adapters.plain import hand_over
 from reviewproof.canonical import canonical_json
 from reviewproof.errors import GuardError, OversightError, TransitionError
 from reviewproof.models import CallState, Item, Ticket
@@ -65,6 +66,11 @@ class ReviewedTool:
     ``enqueue(ticket)`` puts a ticket in your review queue. It is called for every ticket on
     **every** ``submit``, including repeats, so it must ignore a token it already has.
 
+    Give ``enqueue_for(ticket, reviewer)`` instead of ``enqueue`` to be told who each ticket
+    is for: the ID ``reviewer`` returned for that submission, the same for both tickets of a
+    pair, or None. The key is deliberately not passed: both tickets of a pair share it, so
+    stored with your queue it would record which items arrived together.
+
     ``reviewer(key)``, if given, names who will review, and must give the same answer each time.
 
     ``approved_payload(key, proposal)`` returns the item as the reviewer edited it, from your
@@ -78,17 +84,15 @@ class ReviewedTool:
         write: Callable[..., Any],
         *,
         target_argument: str,
-        enqueue: Callable[[Ticket], None],
+        enqueue: Callable[[Ticket], None] | None = None,
+        enqueue_for: Callable[[Ticket, str | None], None] | None = None,
         reviewer: Callable[[str], str | None] | None = None,
         approved_payload: Callable[[str, dict[str, Any]], Mapping[str, Any]] | None = None,
     ) -> None:
-        for name, value in (
-            ("open_oversight", open_oversight),
-            ("write", write),
-            ("enqueue", enqueue),
-        ):
+        for name, value in (("open_oversight", open_oversight), ("write", write)):
             if not callable(value):
                 raise OversightError(f"{name} must be a function")
+        give = hand_over(enqueue, enqueue_for)
         if _is_async(write):
             raise OversightError("write must be a synchronous function")
         if not isinstance(target_argument, str) or not target_argument:
@@ -96,7 +100,7 @@ class ReviewedTool:
         self._open = open_oversight
         self._write = write
         self._target_argument = target_argument
-        self._enqueue = enqueue
+        self._hand_over = give
         self._reviewer = reviewer
         self._approved_payload = approved_payload
 
@@ -107,9 +111,10 @@ class ReviewedTool:
         """
         item = self._item(arguments)
         with self._open() as oversight:
-            tickets = oversight.submit(item, self._reviewer_for(key), key=key)
+            who = self._reviewer_for(key)
+            tickets = oversight.submit(item, who, key=key)
         for ticket in tickets:
-            self._enqueue(ticket)
+            self._hand_over(ticket, who)
 
     def state(self, key: str) -> CallState:
         """Whether the real action is still waiting, or how it was decided. Server code only."""

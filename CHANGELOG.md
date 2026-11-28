@@ -5,7 +5,7 @@ database format. Each release says what a validated user would need to retest.
 
 ## Unreleased
 
-Changes made while building a use case with made-up data. **No outside quality specialist has
+Changes made while building use cases with made-up data. **No outside quality specialist has
 reviewed them, and they have not been tested with independent reviewers or on a real queue.**
 
 ### Added
@@ -13,6 +13,10 @@ reviewed them, and they have not been tested with independent reviewers or on a 
 - `SimulatedReviewer(..., reword=[...])` names the properties a simulated edit to a correct
   proposal may change, so that a simulation does not rewrite text a reviewer never would, such
   as an incoming request. Without it, behaviour is as before.
+- `enqueue_for(ticket, reviewer)`, which `ReviewedTool`, `gate` and `Oversight.gate` take
+  instead of `enqueue`, so that an application that names a reviewer is told who each ticket is
+  for. New requirement REQ-065. See
+  [ADR-011](docs/adr/0011-changes-from-the-second-use-case.md).
 
 ### Changed
 
@@ -26,10 +30,22 @@ reviewed them, and they have not been tested with independent reviewers or on a 
 
 See [ADR-010](docs/adr/0010-changes-from-the-first-use-case.md).
 
+- The integration guide now says how to keep reviewers' edits for a paused agent. A real and a
+  planted ticket can share a key, and keeping only the latest edit for each key makes the run
+  fail with nothing executed.
+
+### Fixed
+
+- **The LangGraph guide was wrong about failed resumes.** It said a resumed pause is not offered
+  again, but one whose resume failed is. Resuming it cannot write twice; if the failure came
+  before the write function was reached, it carries out the action. If you built a scheduler on
+  the old wording, check it. The code is unchanged.
+
 ### Change impact
 
 **No database change:** `oversight.db` and `planted.db` stay at schema version 4, and what the
-gate, guard and log do is unchanged. Code written for 0.2.0 is unaffected. A new HTML report
+gate, guard and log do is unchanged. Code written for 0.2.0 is unaffected: `enqueue` still
+works, though it is now optional because `enqueue_for` can replace it. A new HTML report
 with a shortage has the added note. **DEP-003 and MT-004 are stricter: if you adapted the
 validation pack, check your review screen again.** Many review tools show queue sizes. If yours
 does and you keep it, record that as a deviation from DEP-003 and assess what your results are

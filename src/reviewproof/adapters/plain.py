@@ -65,19 +65,41 @@ def run_review(
     return results
 
 
+def hand_over(
+    enqueue: Callable[[Ticket], None] | None,
+    enqueue_for: Callable[[Ticket, str | None], None] | None,
+) -> Callable[[Ticket, str | None], None]:
+    """What to call with each ticket and the reviewer named for its submission. An
+    application gives ``enqueue(ticket)``, or ``enqueue_for(ticket, reviewer)`` to be told who
+    (ADR-011). The reviewer goes only to the application: it is never put on the ticket.
+    """
+    if (enqueue is None) == (enqueue_for is None):
+        raise OversightError("give exactly one of enqueue and enqueue_for")
+    if enqueue is None:
+        if not callable(enqueue_for):
+            raise OversightError("enqueue_for must be a function")
+        return enqueue_for
+    if not callable(enqueue):
+        raise OversightError("enqueue must be a function")
+    return lambda ticket, reviewer: enqueue(ticket)
+
+
 def gate(
     oversight: Oversight,
     *,
-    enqueue: Callable[[Ticket], None],
+    enqueue: Callable[[Ticket], None] | None = None,
+    enqueue_for: Callable[[Ticket, str | None], None] | None = None,
     target_id: Callable[..., str],
     reviewer: Callable[..., str | None] | None = None,
 ) -> Callable[[Callable[..., Mapping[str, Any]]], Callable[..., None]]:
     """Decorate a function that returns a proposal, so that each result goes to review.
 
     ``target_id`` and ``reviewer`` are called with the same arguments as the function.
-    ``enqueue`` receives every ticket, one or two per call. The decorated function returns
+    ``enqueue`` receives every ticket, one or two per call. Give ``enqueue_for(ticket,
+    reviewer)`` instead to be told who each ticket is for. The decorated function returns
     nothing: act on proposals only through ``execute()``.
     """
+    give = hand_over(enqueue, enqueue_for)
 
     def decorate(propose: Callable[..., Mapping[str, Any]]) -> Callable[..., None]:
         @functools.wraps(propose)
@@ -86,7 +108,7 @@ def gate(
             item = Item(payload=proposal, target_id=target_id(*args, **kwargs))
             who = None if reviewer is None else reviewer(*args, **kwargs)
             for ticket in oversight.submit(item, who):
-                enqueue(ticket)
+                give(ticket, who)
 
         return wrapper
 

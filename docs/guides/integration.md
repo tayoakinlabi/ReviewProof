@@ -27,6 +27,8 @@ ReviewProof cannot enforce most of these. Your application must.
 6. **Behave the same whatever `execute()` returns.** `executed` is false for an item that must
    never run. Do not show reviewers a different message or status.
 7. **If you name a reviewer in `submit()`**, send every returned ticket to that person.
+   Where `ReviewedTool` or `gate` submits for you, give `enqueue_for(ticket, reviewer)` instead
+   of `enqueue(ticket)`, and you are told who.
 8. **Keep reviewers away from both database files.** `planted.db` is the restricted one: give
    write access only to the application and QA administrators.
 
@@ -114,7 +116,8 @@ assert written == ["QMS-301"]
 
 If your approval step is a function that answers at once, `reviewproof.adapters.run_review` does
 all of this ([example](../../examples/deviation_triage/integrate.py)). If a function makes
-proposals for later review, `oversight.gate(...)` wraps it.
+proposals for later review, `oversight.gate(...)` wraps it. It hands each ticket to
+`enqueue(ticket)`, or to `enqueue_for(ticket, reviewer)` if you give that instead.
 
 ## When `execute()` raises
 
@@ -188,7 +191,11 @@ assert written == ["QMS-301", "QMS-302"]
   same key with a different target, content or reviewer is refused, so build the proposal
   before the step that pauses, not inside it.
 - **`enqueue` is called on every `submit()`**, including repeats. It must ignore a token your
-  queue already has.
+  queue already has. **If you name a reviewer, give `enqueue_for(ticket, reviewer)` instead of
+  `enqueue`:** it is told who each ticket is for, the same ID for both tickets of a pair, or
+  `None` if you give no `reviewer` function. Give exactly one of the two. Neither is given the
+  key, which both tickets of a pair share: stored with your queue, it would record which items
+  arrived together.
 - **Call `settle()` after every decision**, with the payload as decided (a rejection needs
   none). It handles planted items and returns the state of the real action. It, and
   `call_status(key)`, are for your server code only.
@@ -197,6 +204,27 @@ assert written == ["QMS-301", "QMS-302"]
 - **Edits.** ReviewProof stores no content. Give `ReviewedTool` an `approved_payload(key,
   proposal)` function that returns the reviewer's version from your review application.
   Without it, an edited action is refused and nothing runs.
+
+  **A real and a planted ticket can share a key, and you cannot know which is which, so never
+  keep edits by key alone.** Keep each edit with its key **and the content of the ticket it was
+  made to,** and return the one whose ticket content equals `proposal`. If you keep only the
+  latest edit for each key, an edit to a planted item can replace the real one: nothing is then
+  executed, and the run stops. In storage that reviewers cannot read:
+
+  ```python
+  edits = {}  # key -> [(the ticket's content, the content as edited)]
+
+  # After every edit, the same way for every ticket:
+  status = oversight.settle(token, edited)
+  edits.setdefault(status.key, []).append((ticket_payload, edited))
+
+
+  def approved_payload(key, proposal):
+      return next(edited for shown, edited in edits[key] if shown == proposal)
+  ```
+
+  If a planted item's content equalled the real proposal, this could return the wrong edit. The
+  guard would then refuse it and nothing would be executed.
 - **Let every error from `run()` stop the agent's run.** Never turn one into a tool result: the
   agent could try again, after a write that may have partly happened. Some libraries do this by
   default, so check yours.

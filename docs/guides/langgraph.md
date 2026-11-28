@@ -118,9 +118,14 @@ assert review.resume_command(agent, config) is None
   system. Running the graph again does not repeat the write.
 - **The pause names the tool and the key,** and holds no ticket or content. Do not build your
   review screen from it.
-- **Resume with `resume_command()`.** It offers only pauses whose action has been decided, and a
-  resumed pause is not offered again. What you pass back on resume is ignored: the recorded
-  decision is what counts.
+- **Resume with `resume_command()`.** It offers only pauses whose action has been decided. What
+  you pass back on resume is ignored: the recorded decision is what counts. A pause that resumed
+  successfully is not offered again. **One whose resume failed is offered again.** Resuming it
+  cannot write twice: once ReviewProof has recorded that it is about to call your write
+  function, it raises an error and never calls it again. If the failure came before that, for
+  example a database that could not be reached, the next resume carries out the action. **Do not
+  resume failed runs in a loop:** record each failure, and have a person check the target system
+  first.
 - **Edits** need `approved_payload` on the `ReviewedTool`: see
   [agents that pause](integration.md#agents-that-pause-and-resume).
 

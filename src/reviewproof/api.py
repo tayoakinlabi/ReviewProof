@@ -542,12 +542,19 @@ class Oversight:
     def gate(
         self,
         *,
-        enqueue: Callable[[Ticket], None],
+        enqueue: Callable[[Ticket], None] | None = None,
+        enqueue_for: Callable[[Ticket, str | None], None] | None = None,
         target_id: Callable[..., str],
         reviewer: Callable[..., str | None] | None = None,
     ) -> Callable[[Callable[..., Mapping[str, Any]]], Callable[..., None]]:
         """Decorator for a function that returns a proposal. See ``adapters.gate``."""
-        return adapters.gate(self, enqueue=enqueue, target_id=target_id, reviewer=reviewer)
+        return adapters.gate(
+            self,
+            enqueue=enqueue,
+            enqueue_for=enqueue_for,
+            target_id=target_id,
+            reviewer=reviewer,
+        )
 
     # ------------------------------------------------------------- oversight context
 
