@@ -280,7 +280,7 @@ run a scheduled job that calls `oversight.feedback(reviewer, batch=True)`.
 > versions on one queue. If a program with old settings may have run after a change, restart
 > everything and requalify the reviewers it served.
 >
-> The rest of this section describes the source, which will be release 0.3.0.
+> The rest of this section describes release 0.3.0, which fixes this.
 
 ReviewProof keeps one **version on record** for each queue: the model, model version, prompt
 version and tool schema. Change it in this order:

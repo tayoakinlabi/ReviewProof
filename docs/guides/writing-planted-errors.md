@@ -265,13 +265,13 @@ data, and records who checked it. A person still chooses the defect.
 > force after use breaks verification. It is also shown to reviewers and held in backups. So a
 > person must read the whole item before it is imported.
 
-> **If you use release 0.2.0, the version on PyPI: `rp craft` can add a defect that nobody
+> **If you use or have used release 0.2.0: its `rp craft` can add a defect that nobody
 > added.** It gives each property handled as `replace` its own new value without comparing the
 > originals, and nothing warns you. Two properties that hold one identifier can get different
 > values. Two different identifiers can get the same one. An identifier inside another, such as
 > an order inside its line, or one written two ways, can get unrelated values. A planted error
-> with two defects distorts what you measure. The fix is in the source, which the rest of this
-> guide describes, and will be in release 0.3.0.
+> with two defects distorts what you measure. Release 0.3.0 fixes this, and the rest of this
+> guide describes it.
 >
 > **With 0.2.0, give every replaced property its value with `--set`,** even one that has a
 > pattern. Make the new values relate as the originals do: the same value for the same
@@ -280,10 +280,10 @@ data, and records who checked it. A person still chooses the defect.
 > not check any of this, so compare the originals yourself, then read the identifiers in the
 > finished file against each other and against its text.
 >
-> **Check the planted errors you have already drafted:** every one that `rp plant list` marks
-> `[from real output]`, if its handling profile replaces two or more properties. Values that
-> should agree, or differ, must still do so, in the text too. Retire a faulty one and draft it
-> again under a new ID. If it was used, [void it](../cli.md#rp-plant-void) as
+> **Check the planted errors you drafted with 0.2.0, also after upgrading:** every one that
+> `rp plant list` marks `[from real output]`, if its handling profile replaces two or more
+> properties. Values that should agree, or differ, must still do so, in the text too. Retire a
+> faulty one and draft it again under a new ID. If it was used, [void it](../cli.md#rp-plant-void) as
 > `more_than_one_defect`. Release 0.2.0 cannot find them for you.
 
 ### Before you start

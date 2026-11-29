@@ -100,7 +100,7 @@ counts as not passed.
 > versions on one queue. If a program with old settings may have run after a change, restart
 > everything and requalify the reviewers it served.
 >
-> The rest of this section describes the source, which will be release 0.3.0.
+> The rest of this section describes release 0.3.0, which fixes this.
 
 A pass counts only for the version of the AI system **on record** for the queue, and only if
 its session started after the latest change. So after a change, everyone needs a new session,

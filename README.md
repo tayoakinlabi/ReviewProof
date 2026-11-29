@@ -6,9 +6,14 @@ reviewers of AI output actually catch errors.
 **Status: pre-release. Not for production use, and not pre-validated.** No outside quality or
 privacy specialist has reviewed it, and the method has not been tried on a real review queue.
 
-Version 0.2.0 has the safety core, metrics and reports, reviewer qualification, voiding of
+Version 0.3.0 has the safety core, metrics and reports, reviewer qualification, voiding of
 faulty planted errors, drafting of planted errors from output you export, and adapters for five
 agent libraries.
+
+**If you use 0.2.0, upgrade and read the
+[change impact](https://github.com/tayoakinlabi/ReviewProof/blob/v0.3.0/CHANGELOG.md#change-impact):**
+it has two faults that affect safety. With it, a reviewer can count as qualified who should not,
+and `rp craft` can add a defect that nobody added.
 
 ReviewProof puts *planted errors* (items with one known defect, written and approved by your QA
 team) into a real approval queue. It blocks them from being executed through its guard, and
@@ -18,7 +23,7 @@ records every review step in a tamper-evident log. It then reports how many were
 - It cannot stop an application that bypasses `execute()` and writes to its target directly.
 - In this version, everything a reviewer sees about an item must come from the item itself,
   because a planted error has no agent trace or retrieved sources behind it.
-- A [validation pack](https://github.com/tayoakinlabi/ReviewProof/blob/v0.2.0/validation-pack/README.md) to adapt is in
+- A [validation pack](https://github.com/tayoakinlabi/ReviewProof/blob/v0.3.0/validation-pack/README.md) to adapt is in
   draft. No outside quality specialist has reviewed it.
 - It sends no telemetry.
 
@@ -27,7 +32,7 @@ records every review step in a tamper-evident log. It then reports how many were
 ReviewProof is a library that runs inside your application. It sits around the approval step you
 already have, and keeps its records in two SQLite files.
 
-![ReviewProof architecture. Your application submits an agent's proposal. The gate may add a planted error and returns one or two tickets for your review screen. The recorder logs each showing and one decision. The guard calls your writer function only if every check passes. planted.db and oversight.db are closed to reviewers. rp craft and rp plant prepare planted errors, and verified evidence feeds reports and alerts.](https://raw.githubusercontent.com/tayoakinlabi/ReviewProof/v0.2.0/docs/images/architecture.svg)
+![ReviewProof architecture. Your application submits an agent's proposal. The gate may add a planted error and returns one or two tickets for your review screen. The recorder logs each showing and one decision. The guard calls your writer function only if every check passes. planted.db and oversight.db are closed to reviewers. rp craft and rp plant prepare planted errors, and verified evidence feeds reports and alerts.](https://raw.githubusercontent.com/tayoakinlabi/ReviewProof/v0.3.0/docs/images/architecture.svg)
 
 ### The life of an item
 
@@ -76,7 +81,7 @@ with Oversight(config, "deviation-triage", "oversight.db", "planted.db") as over
 `write_to_target(target_id, payload)` are yours. For simplicity this leaves out edits, and asks
 straight away. A real queue holds tickets until someone reviews them, and must not show which
 arrived together. **Read the
-[integration guide](https://github.com/tayoakinlabi/ReviewProof/blob/v0.2.0/docs/guides/integration.md)
+[integration guide](https://github.com/tayoakinlabi/ReviewProof/blob/v0.3.0/docs/guides/integration.md)
 before using it:** planted errors stay hidden only if your application keeps its rules.
 
 ## Quickstart: run the demo
@@ -103,15 +108,19 @@ works, **not** that the method does: that needs real reviewers on a real queue.
 ## Install
 
 ```bash
-pip install reviewproof==0.2.0
+pip install reviewproof==0.3.0
 ```
 
 Python 3.10 or later. The one runtime dependency is PyYAML. Each agent library adapter is an
-optional extra, such as `pip install "reviewproof[langgraph]==0.2.0"`; its guide says what it
+optional extra, such as `pip install "reviewproof[langgraph]==0.3.0"`; its guide says what it
 needs.
 
-**Upgrading from 0.1.0?** Read the
-[change impact](https://github.com/tayoakinlabi/ReviewProof/blob/v0.2.0/CHANGELOG.md#change-impact) first.
+**Upgrading from 0.2.0?** The databases need no upgrade. Some code and scripts may need
+changing, and you should check what 0.2.0 may have left behind: read the
+[change impact](https://github.com/tayoakinlabi/ReviewProof/blob/v0.3.0/CHANGELOG.md#change-impact) first.
+
+**Upgrading from 0.1.0?** Read that, and the
+[change impact of 0.2.0](https://github.com/tayoakinlabi/ReviewProof/blob/v0.3.0/CHANGELOG.md#change-impact-1).
 Back up both databases, then run `rp init`. Version 0.1.0 cannot open them afterwards.
 
 ## The `rp` command
@@ -126,12 +135,12 @@ Back up both databases, then run `rp init`. Version 0.1.0 cannot open them after
 | `rp report`, `rp alerts` | Report catch rates and other figures, and send threshold alerts |
 | `rp verify` | Check the log, and export its latest hash to keep elsewhere |
 
-See the [command reference](https://github.com/tayoakinlabi/ReviewProof/blob/v0.2.0/docs/cli.md).
+See the [command reference](https://github.com/tayoakinlabi/ReviewProof/blob/v0.3.0/docs/cli.md).
 
 ## Inside the code
 
 The package is in
-[`src/reviewproof`](https://github.com/tayoakinlabi/ReviewProof/tree/v0.2.0/src/reviewproof).
+[`src/reviewproof`](https://github.com/tayoakinlabi/ReviewProof/tree/v0.3.0/src/reviewproof).
 
 | Part | Modules | Responsible for |
 | --- | --- | --- |
@@ -164,11 +173,11 @@ The package is in
 
 | Library | Guide |
 | --- | --- |
-| LangGraph | [Guide](https://github.com/tayoakinlabi/ReviewProof/blob/v0.2.0/docs/guides/langgraph.md) |
-| OpenAI Agents SDK | [Guide](https://github.com/tayoakinlabi/ReviewProof/blob/v0.2.0/docs/guides/openai-agents.md) |
-| Pydantic AI (Python 3.11 or later) | [Guide](https://github.com/tayoakinlabi/ReviewProof/blob/v0.2.0/docs/guides/pydantic-ai.md) |
-| Strands Agents | [Guide](https://github.com/tayoakinlabi/ReviewProof/blob/v0.2.0/docs/guides/strands.md) |
-| Microsoft Agent Framework (Python 3.11 or later) | [Guide](https://github.com/tayoakinlabi/ReviewProof/blob/v0.2.0/docs/guides/agent-framework.md) |
+| LangGraph | [Guide](https://github.com/tayoakinlabi/ReviewProof/blob/v0.3.0/docs/guides/langgraph.md) |
+| OpenAI Agents SDK | [Guide](https://github.com/tayoakinlabi/ReviewProof/blob/v0.3.0/docs/guides/openai-agents.md) |
+| Pydantic AI (Python 3.11 or later) | [Guide](https://github.com/tayoakinlabi/ReviewProof/blob/v0.3.0/docs/guides/pydantic-ai.md) |
+| Strands Agents | [Guide](https://github.com/tayoakinlabi/ReviewProof/blob/v0.3.0/docs/guides/strands.md) |
+| Microsoft Agent Framework (Python 3.11 or later) | [Guide](https://github.com/tayoakinlabi/ReviewProof/blob/v0.3.0/docs/guides/agent-framework.md) |
 
 **Each library has conditions for safe use,** and some send trace data elsewhere by default.
 Read its guide first.
@@ -187,28 +196,28 @@ Adapter tests are skipped unless the library is installed, for example with
 - On each push, GitHub Actions runs the tests on Linux and Windows with Python 3.10 to 3.14,
   requires at least 90% coverage of the files listed as safety-critical, and tests each adapter
   against its oldest supported and newest library release.
-- [Tests for the first gate](https://github.com/tayoakinlabi/ReviewProof/tree/v0.2.0/tests/gate1)
+- [Tests for the first gate](https://github.com/tayoakinlabi/ReviewProof/tree/v0.3.0/tests/gate1)
   check that a planted item is never executed.
 - Tests tagged with a requirement ID produce the
-  [traceability matrix](https://github.com/tayoakinlabi/ReviewProof/blob/v0.2.0/validation-pack/trace-matrix.md).
+  [traceability matrix](https://github.com/tayoakinlabi/ReviewProof/blob/v0.3.0/validation-pack/trace-matrix.md).
   A tag shows which tests were written for a requirement, not that it is met in your use.
 
 Contributions need a sign-off: see
-[CONTRIBUTING](https://github.com/tayoakinlabi/ReviewProof/blob/v0.2.0/CONTRIBUTING.md). Report vulnerabilities privately, as the
-[security policy](https://github.com/tayoakinlabi/ReviewProof/blob/v0.2.0/SECURITY.md) describes.
+[CONTRIBUTING](https://github.com/tayoakinlabi/ReviewProof/blob/v0.3.0/CONTRIBUTING.md). Report vulnerabilities privately, as the
+[security policy](https://github.com/tayoakinlabi/ReviewProof/blob/v0.3.0/SECURITY.md) describes.
 
 ## Guides
 
-- [Integrating ReviewProof](https://github.com/tayoakinlabi/ReviewProof/blob/v0.2.0/docs/guides/integration.md): read its safety rules first
-- [Writing planted errors](https://github.com/tayoakinlabi/ReviewProof/blob/v0.2.0/docs/guides/writing-planted-errors.md)
-- [Qualifying reviewers](https://github.com/tayoakinlabi/ReviewProof/blob/v0.2.0/docs/guides/qualification.md)
-- [The `rp` command, report settings and how figures are defined](https://github.com/tayoakinlabi/ReviewProof/blob/v0.2.0/docs/cli.md)
-- [A complete example](https://github.com/tayoakinlabi/ReviewProof/blob/v0.2.0/examples/deviation_triage/integrate.py)
-- [Design records](https://github.com/tayoakinlabi/ReviewProof/tree/v0.2.0/docs/adr): why it is built this way
-- [Changes](https://github.com/tayoakinlabi/ReviewProof/blob/v0.2.0/CHANGELOG.md)
+- [Integrating ReviewProof](https://github.com/tayoakinlabi/ReviewProof/blob/v0.3.0/docs/guides/integration.md): read its safety rules first
+- [Writing planted errors](https://github.com/tayoakinlabi/ReviewProof/blob/v0.3.0/docs/guides/writing-planted-errors.md)
+- [Qualifying reviewers](https://github.com/tayoakinlabi/ReviewProof/blob/v0.3.0/docs/guides/qualification.md)
+- [The `rp` command, report settings and how figures are defined](https://github.com/tayoakinlabi/ReviewProof/blob/v0.3.0/docs/cli.md)
+- [A complete example](https://github.com/tayoakinlabi/ReviewProof/blob/v0.3.0/examples/deviation_triage/integrate.py)
+- [Design records](https://github.com/tayoakinlabi/ReviewProof/tree/v0.3.0/docs/adr): why it is built this way
+- [Changes](https://github.com/tayoakinlabi/ReviewProof/blob/v0.3.0/CHANGELOG.md)
 
 All example data is synthetic.
 
 ## License
 
-Apache 2.0. See [LICENSE](https://github.com/tayoakinlabi/ReviewProof/blob/v0.2.0/LICENSE).
+Apache 2.0. See [LICENSE](https://github.com/tayoakinlabi/ReviewProof/blob/v0.3.0/LICENSE).

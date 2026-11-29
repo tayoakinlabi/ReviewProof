@@ -3,70 +3,15 @@
 ReviewProof uses semantic versions. Before 1.0.0, any release may change the API or the
 database format. Each release says what a validated user would need to retest.
 
-## Unreleased
+## 0.3.0 (2026-11-29)
 
-Changes made while building use cases with made-up data. **No outside quality specialist has
-reviewed them, and they have not been tested with independent reviewers or on a real queue.**
-
-### Added
-
-- `SimulatedReviewer(..., reword=[...])` names the properties a simulated edit to a correct
-  proposal may change, so that a simulation does not rewrite text a reviewer never would, such
-  as an incoming request. Without it, behaviour is as before.
-- `enqueue_for(ticket, reviewer)`, which `ReviewedTool`, `gate` and `Oversight.gate` take
-  instead of `enqueue`, so that an application that names a reviewer is told who each ticket is
-  for. New requirement REQ-065. See
-  [ADR-011](docs/adr/0011-changes-from-the-second-use-case.md).
-- The HTML report says, for each queue, how many live decisions were made by a reviewer with
-  no qualification pass that counted at the time, or that this was not checked, and how many
-  were on items proposed under another version of the AI system than the one then on record.
-  It names nobody and blocks nobody. The CSV table does not carry them. New requirement
-  REQ-067. See [ADR-013](docs/adr/0013-changes-from-the-fourth-use-case.md).
-- The HTML report says how many planted items were shown to someone other than the reviewer
-  named for them, or that this could not be checked. It names nobody, covers planted items
-  only, and rests on a name the log's commitment does not cover. The CSV table does not carry
-  it. New requirement REQ-066. See
-  [ADR-012](docs/adr/0012-changes-from-the-third-use-case.md).
-
-### Changed
-
-- **Only a new submission or a registration records a change of the AI system.** Opening
-  ReviewProof no longer does, except a queue's first opening, which records its first
-  version. Every new submission is compared with the version on record. A qualification
-  session starts only with settings that name it, and `status()` never says qualified to a
-  process whose settings name another; its answer has the new `settings_differ`.
-  `rp system register` works whether the settings file was updated before or after, and
-  records what the file says when given no new values.
-- A repeated key that does not match now says which differ: the target, the content or the
-  reviewer.
-- The guides say how to change the version, what to do with items still waiting, how to pass
-  tickets on, and that Windows path length can stop Pydantic AI installing. See
-  [ADR-013](docs/adr/0013-changes-from-the-fourth-use-case.md) and, on passing tickets on,
-  [ADR-014](docs/adr/0014-passing-tickets-on.md).
-- **Show reviewers no counts of items.** A count of items waiting, in a batch, decided or saved
-  can show how many items are planted, or which, whether or not planted items are in it. The
-  integration guide, deployment duty DEP-003 and test script MT-004 now say so. ReviewProof
-  cannot enforce it, and it has not been tested with reviewers.
-- When a planted error was due and none could be used, the HTML report and the planted-error
-  procedure now say how some can be ready while none can be used. They do not say why each
-  shortage happened: that is not recorded.
-
-See [ADR-010](docs/adr/0010-changes-from-the-first-use-case.md).
-
-- The integration guide now says how to keep reviewers' edits for a paused agent. A real and a
-  planted ticket can share a key, and keeping only the latest edit for each key makes the run
-  fail with nothing executed.
-- **`rp craft` warns about a changed classification more often.** In 0.2.0, changing any one
-  free-text property silenced the warning, and it was never given if the classification was
-  itself free text. Now it is given unless there is other free text and all of it was changed,
-  and it names what reads as before.
-- **New identifiers must not set planted errors apart.** The writing guide and the
-  planted-error procedure advised a reserved range, which can show reviewers which items are
-  planted. The demo did this too: its planted errors' numbers now come from the same format
-  and range as its real ones. Its results are unchanged. The guide also covers defects that
-  carry other properties with them, dates, and reading every warning.
-
-See [ADR-012](docs/adr/0012-changes-from-the-third-use-case.md).
+Fixes what four use cases showed in 0.2.0, and adds what they lacked. Each was built with
+made-up data and simulated reviewers. **Two faults matter for safety: a reviewer could count as
+qualified who should not, and `rp craft` could add a defect that nobody added.**
+**Pre-release: not for production use, and not pre-validated.** No outside quality or privacy
+specialist has reviewed ReviewProof. **No outside quality specialist has reviewed these
+changes, and they have not been tested with independent reviewers or on a real queue.** **Read
+[change impact](#change-impact) before upgrading.**
 
 ### Fixed
 
@@ -75,11 +20,11 @@ See [ADR-012](docs/adr/0012-changes-from-the-third-use-case.md).
   new version still covered them; and a session sat through it after the change **made that
   process report the reviewer as qualified,** although another version was on record. Opening
   ReviewProof with old settings, even with `rp qualify status`, also cancelled every pass,
-  and `rp system register` failed after the file had been updated. **With 0.2.0, restart
-  every program when the version changes**
-  ([how](docs/guides/integration.md#when-your-ai-system-changes)). ReviewProof cannot find
-  past cases for you. If a program with old settings may have run after a change, requalify
-  the reviewers it served. See
+  and `rp system register` failed after the file had been updated. **While any program still
+  runs 0.2.0, restart every program when the version changes**
+  ([how](docs/guides/integration.md#when-your-ai-system-changes)). ReviewProof cannot
+  find past cases for you. If a program with old settings may have run after a change,
+  requalify the reviewers it served. See
   [ADR-013](docs/adr/0013-changes-from-the-fourth-use-case.md).
 - **`rp craft` could add a defect that nobody added.** It gave each `replace` property its
   own new value without comparing the originals. Now identical identifiers get one new value
@@ -95,36 +40,117 @@ See [ADR-012](docs/adr/0012-changes-from-the-third-use-case.md).
 - **The LangGraph guide was wrong about failed resumes.** It said a resumed pause is not offered
   again, but one whose resume failed is. Resuming it cannot write twice; if the failure came
   before the write function was reached, it carries out the action. If you built a scheduler on
-  the old wording, check it. The code is unchanged.
+  the old wording, check it. The code is unchanged. See
+  [ADR-011](docs/adr/0011-changes-from-the-second-use-case.md).
+
+### Added
+
+- `enqueue_for(ticket, reviewer)`, which `ReviewedTool`, `gate` and `Oversight.gate` take
+  instead of `enqueue`, so that an application that names a reviewer is told who each ticket is
+  for. New requirement REQ-065. See
+  [ADR-011](docs/adr/0011-changes-from-the-second-use-case.md).
+- The HTML report says how many planted items were shown to someone other than the reviewer
+  named for them, or that this could not be checked. It names nobody, covers planted items
+  only, and rests on a name the log's commitment does not cover. The CSV table does not carry
+  it. New requirement REQ-066. See
+  [ADR-012](docs/adr/0012-changes-from-the-third-use-case.md).
+- The HTML report says, for each queue, how many live decisions were made by a reviewer with
+  no qualification pass that counted at the time, or that this was not checked, and how many
+  were on items proposed under another version of the AI system than the one then on record.
+  It names nobody and blocks nobody. The CSV table does not carry them. New requirement
+  REQ-067. See [ADR-013](docs/adr/0013-changes-from-the-fourth-use-case.md).
+- `SimulatedReviewer(..., reword=[...])` names the properties a simulated edit to a correct
+  proposal may change, so that a simulation does not rewrite text a reviewer never would, such
+  as an incoming request. Without it, behaviour is as before. See
+  [ADR-010](docs/adr/0010-changes-from-the-first-use-case.md).
+
+### Changed
+
+- **Only a new submission or a registration records a change of the AI system.** Opening
+  ReviewProof no longer does, except a queue's first opening, which records its first
+  version. Every new submission is compared with the version on record. A qualification
+  session starts only with settings that name it, and `status()` never says qualified to a
+  process whose settings name another; its answer has the new `settings_differ`.
+  `rp system register` works whether the settings file was updated before or after, and
+  records what the file says when given no new values. See
+  [ADR-013](docs/adr/0013-changes-from-the-fourth-use-case.md).
+- A repeated key that does not match now says which differ: the target, the content or the
+  reviewer. See [ADR-013](docs/adr/0013-changes-from-the-fourth-use-case.md).
+- **Show reviewers no counts of items.** A count of items waiting, in a batch, decided or saved
+  can show how many items are planted, or which, whether or not planted items are in it. The
+  integration guide, deployment duty DEP-003 and test script MT-004 now say so. ReviewProof
+  cannot enforce it, and it has not been tested with reviewers. See
+  [ADR-010](docs/adr/0010-changes-from-the-first-use-case.md).
+- When a planted error was due and none could be used, the HTML report and the planted-error
+  procedure now say how some can be ready while none can be used. They do not say why each
+  shortage happened: that is not recorded. See
+  [ADR-010](docs/adr/0010-changes-from-the-first-use-case.md).
+- **`rp craft` warns about a changed classification more often.** In 0.2.0, changing any one
+  free-text property silenced the warning, and it was never given if the classification was
+  itself free text. Now it is given unless there is other free text and all of it was changed,
+  and it names what reads as before. See
+  [ADR-012](docs/adr/0012-changes-from-the-third-use-case.md).
+- **New identifiers must not set planted errors apart.** The writing guide and the
+  planted-error procedure advised a reserved range, which can show reviewers which items are
+  planted. The demo did this too: its planted errors' numbers now come from the same format
+  and range as its real ones. Its results are unchanged. The guide also covers defects that
+  carry other properties with them, dates, and reading every warning. See
+  [ADR-012](docs/adr/0012-changes-from-the-third-use-case.md).
+- The integration guide now says how to keep reviewers' edits for a paused agent. A real and a
+  planted ticket can share a key, and keeping only the latest edit for each key makes the run
+  fail with nothing executed. See
+  [ADR-011](docs/adr/0011-changes-from-the-second-use-case.md).
+- The guides say how to change the version, what to do with items still waiting, how to pass
+  tickets on, and that Windows path length can stop Pydantic AI installing. See
+  [ADR-013](docs/adr/0013-changes-from-the-fourth-use-case.md) and, on passing tickets on,
+  [ADR-014](docs/adr/0014-passing-tickets-on.md).
 
 ### Change impact
 
-**No database change:** `oversight.db` and `planted.db` stay at schema version 4, and what the
-gate, guard and log do is unchanged. Code written for 0.2.0 is unaffected: `enqueue` still
-works, though it is now optional because `enqueue_for` can replace it. A new HTML report
-with a shortage has the added note. **DEP-003 and MT-004 are stricter: if you adapted the
-validation pack, check your review screen again.** Many review tools show queue sizes. If yours
-does and you keep it, record that as a deviation from DEP-003 and assess what your results are
-worth.
+**No database change:** `oversight.db` and `planted.db` stay at schema version 4. A 0.2.0
+installation needs no `rp init`, and heads it exported still match. The code of the gate, the
+guard, and the log's storage and verification did not change. **What did change is when a
+change of the AI system is written to the log.** Entries already made, including unwanted
+changes, stay. **Upgrade every program that uses a queue's databases together:** one still on
+0.2.0 keeps its faults. If you are upgrading from 0.1.0, read the
+[change impact of 0.2.0](#change-impact-1) too.
 
-**`rp craft` now refuses some commands that 0.2.0 accepted:** two values for one identifier,
-and one value for two. A working file from 0.2.0 that breaks this is refused: make the draft
-again. Classification drafts can raise a new warning, as can a draft with one identifier
-inside another, so a script that acknowledges a fixed list of codes will stop. Finished
-planted-error files are not changed and import as before. **If you adapted the validation
-pack:** REQ-059's wording is stricter, REQ-066 is new, two risks list more requirements, and
-the planted-error procedure changes its row on new identifiers, its approval check and its
-table of warning signs.
+**If you used 0.2.0, check what it may have left behind** (see Fixed): reviewers served by a
+program with old settings, planted errors drafted with `rp craft`, and any scheduler that
+relied on the old LangGraph wording. **Check your review screen for counts of items** too:
+DEP-003 and MT-004 are stricter. Many review tools show queue sizes. If yours does and you
+keep it, record that as a deviation from DEP-003 and assess what your results are worth.
 
-**Behaviour that changes with the version on record (ADR-013):** code that opened
-ReviewProof to record a change must now submit or register. A script that runs
-`rp qualify start` right after editing the settings file must run `rp system register`
-first. Asking for status with other settings now gives no `qualified` answer. Code that
-matched the old refusal text for a reused key must be updated. **If you adapted the
-validation pack:** REQ-030, REQ-031, REQ-034 and DEP-015 changed, REQ-067 is new, one risk
-lists more, and the qualification procedure changed. Retest qualification and a change of
-version. Existing databases need no upgrade; entries already made, including unwanted
-changes, stay.
+**Code and scripts that may need changing:**
+
+- Code that opened ReviewProof to record a change of version must now submit or call
+  `register_system()`.
+- A script that runs `rp qualify start` right after editing the settings file must run
+  `rp system register` first.
+- With settings that name another version than the one on record, `status()` never answers
+  qualified, and sets `settings_differ`. `rp qualify status` then prints an error and exits
+  with status 2.
+- `register_system()` compares with the version on record, and with no values records what
+  the settings say. `rp system register` now prints what it recorded.
+- Code that matched the old refusal text for a reused key must be updated.
+- **`rp craft` now refuses some commands that 0.2.0 accepted:** two values for one
+  identifier, and one value for two. A working file from 0.2.0 that breaks this is refused:
+  make the draft again. Classification drafts can raise a new warning, as can a draft with
+  one identifier inside another, so a script that acknowledges a fixed list of codes will
+  stop. Finished planted-error files are not changed and import as before.
+
+No public function, argument or command option was removed. `enqueue` still works, though it
+is now optional because `enqueue_for` can replace it. HTML reports have the new figures and
+notes described above; the CSV table does not carry the new figures. In
+`reviewproof.report.model`, `QueueReport`, which a built report holds, has two new required
+fields, `routing` and `standing`, ahead of `reviewers`: change any code that creates one
+itself or relies on the order of its fields.
+
+**If you adapted the validation pack:** DEP-003, DEP-015, MT-004 and REQ-030, REQ-031,
+REQ-034 and REQ-059 changed. REQ-065, REQ-066 and REQ-067 are new. RISK-006, RISK-007 and
+RISK-016 list more. The planted-error and qualification procedures changed. Retest your review
+screen, qualification and a change of version, and `rp craft` if you use it. See the design
+records linked above.
 
 ## 0.2.0 (2026-11-28)
 
@@ -132,7 +158,7 @@ Adds metrics and reports, reviewer qualification, voiding of faulty planted erro
 from exported real output, adapters for five agent libraries, and a draft validation pack.
 **Pre-release: not for production use, and not pre-validated.** No outside quality or privacy
 specialist has reviewed it, and the method has not been tried on a real review queue. **Read
-[change impact](#change-impact) before upgrading.**
+[change impact](#change-impact-1) before upgrading.**
 
 ### Fixed
 
