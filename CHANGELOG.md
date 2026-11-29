@@ -17,6 +17,11 @@ reviewed them, and they have not been tested with independent reviewers or on a 
   instead of `enqueue`, so that an application that names a reviewer is told who each ticket is
   for. New requirement REQ-065. See
   [ADR-011](docs/adr/0011-changes-from-the-second-use-case.md).
+- The HTML report says, for each queue, how many live decisions were made by a reviewer with
+  no qualification pass that counted at the time, or that this was not checked, and how many
+  were on items proposed under another version of the AI system than the one then on record.
+  It names nobody and blocks nobody. The CSV table does not carry them. New requirement
+  REQ-067. See [ADR-013](docs/adr/0013-changes-from-the-fourth-use-case.md).
 - The HTML report says how many planted items were shown to someone other than the reviewer
   named for them, or that this could not be checked. It names nobody, covers planted items
   only, and rests on a name the log's commitment does not cover. The CSV table does not carry
@@ -25,6 +30,18 @@ reviewed them, and they have not been tested with independent reviewers or on a 
 
 ### Changed
 
+- **Only a new submission or a registration records a change of the AI system.** Opening
+  ReviewProof no longer does, except a queue's first opening, which records its first
+  version. Every new submission is compared with the version on record. A qualification
+  session starts only with settings that name it, and `status()` never says qualified to a
+  process whose settings name another; its answer has the new `settings_differ`.
+  `rp system register` works whether the settings file was updated before or after, and
+  records what the file says when given no new values.
+- A repeated key that does not match now says which differ: the target, the content or the
+  reviewer.
+- The guides say how to change the version, what to do with items still waiting, how to pass
+  tickets on, and that Windows path length can stop Pydantic AI installing. See
+  [ADR-013](docs/adr/0013-changes-from-the-fourth-use-case.md).
 - **Show reviewers no counts of items.** A count of items waiting, in a batch, decided or saved
   can show how many items are planted, or which, whether or not planted items are in it. The
   integration guide, deployment duty DEP-003 and test script MT-004 now say so. ReviewProof
@@ -52,6 +69,17 @@ See [ADR-012](docs/adr/0012-changes-from-the-third-use-case.md).
 
 ### Fixed
 
+- **A reviewer could count as qualified who should not.** In 0.2.0, a process left running
+  with old settings added old-version items **without recording a change,** so passes for the
+  new version still covered them; and a session sat through it after the change **made that
+  process report the reviewer as qualified,** although another version was on record. Opening
+  ReviewProof with old settings, even with `rp qualify status`, also cancelled every pass,
+  and `rp system register` failed after the file had been updated. **With 0.2.0, restart
+  every program when the version changes**
+  ([how](docs/guides/integration.md#when-your-ai-system-changes)). ReviewProof cannot find
+  past cases for you. If a program with old settings may have run after a change, requalify
+  the reviewers it served. See
+  [ADR-013](docs/adr/0013-changes-from-the-fourth-use-case.md).
 - **`rp craft` could add a defect that nobody added.** It gave each `replace` property its
   own new value without comparing the originals. Now identical identifiers get one new value
   and different ones must get different values. An identifier written two ways needs matching
@@ -86,6 +114,16 @@ planted-error files are not changed and import as before. **If you adapted the v
 pack:** REQ-059's wording is stricter, REQ-066 is new, two risks list more requirements, and
 the planted-error procedure changes its row on new identifiers, its approval check and its
 table of warning signs.
+
+**Behaviour that changes with the version on record (ADR-013):** code that opened
+ReviewProof to record a change must now submit or register. A script that runs
+`rp qualify start` right after editing the settings file must run `rp system register`
+first. Asking for status with other settings now gives no `qualified` answer. Code that
+matched the old refusal text for a reused key must be updated. **If you adapted the
+validation pack:** REQ-030, REQ-031, REQ-034 and DEP-015 changed, REQ-067 is new, one risk
+lists more, and the qualification procedure changed. Retest qualification and a change of
+version. Existing databases need no upgrade; entries already made, including unwanted
+changes, stay.
 
 ## 0.2.0 (2026-11-28)
 

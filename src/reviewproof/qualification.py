@@ -117,6 +117,9 @@ class State:
     mark: int | None = None
     #: This reviewer's sessions on the queue that hold a voided planted error, passed or not.
     affected: tuple[str, ...] = ()
+    #: The asking instance's settings name another AI system version than the one on
+    #: record. It then never says ``qualified`` (ADR-013).
+    settings_differ: bool = False
 
 
 def load_plan(path: str | Path) -> Plan:
@@ -190,6 +193,15 @@ class Qualification:
             raise PlanError(f"the item schema cannot be used: {error}") from error
 
         with self._o._log.transaction():
+            # A session is about the version on record, so the settings must name it.
+            if not self._o._settings_match_record():
+                raise OversightError(
+                    "no session was started: your settings name another version of the AI "
+                    f"system than the one on record ({self._o._versions_text()}). If the "
+                    "system has changed, record it first with rp system register or "
+                    "register_system(); otherwise correct the settings file."
+                )
+            system_id = self._o._version_on_record()["system_id"]
             if self._open_session(reviewer) is not None:
                 raise TransitionError(
                     "this reviewer has an unfinished session for this queue: finish or "
@@ -202,6 +214,7 @@ class Qualification:
             self._append(
                 EventType.QUALIFICATION_STARTED,
                 reviewer,
+                system_id=system_id,
                 data={
                     "session_id": session_id,
                     "criteria": {
@@ -344,7 +357,7 @@ class Qualification:
         require_reviewer(reviewer)
         record = plain_json(judgment, "judgment")
         with self._o._log.transaction():
-            item = self._open_item(token, reviewer)
+            item, system_id = self._open_item(token, reviewer)
             earlier = {e["type"] for e in item_events(self._o._db, item.item_id)}
             if earlier:
                 raise TransitionError(
@@ -362,6 +375,7 @@ class Qualification:
             self._append(
                 EventType.QUALIFICATION_JUDGED,
                 reviewer,
+                system_id=system_id,
                 item_id=item.item_id,
                 data={
                     "session_id": item.session_id,
@@ -373,10 +387,11 @@ class Qualification:
         """Record that the item was on screen. Optional for offline sessions."""
         require_reviewer(reviewer)
         with self._o._log.transaction():
-            item = self._open_item(token, reviewer)
+            item, system_id = self._open_item(token, reviewer)
             self._append(
                 EventType.QUALIFICATION_SHOWN,
                 reviewer,
+                system_id=system_id,
                 item_id=item.item_id,
                 data={"session_id": item.session_id},
             )
@@ -403,7 +418,7 @@ class Qualification:
             raise OversightError("only an edit takes final_payload")
 
         with self._o._log.transaction():
-            item = self._open_item(token, reviewer)
+            item, system_id = self._open_item(token, reviewer)
             if self._answer(item.item_id) is not None:
                 raise TransitionError("this item has already been answered")
             data: dict[str, Any] = {"session_id": item.session_id}
@@ -420,6 +435,7 @@ class Qualification:
             self._append(
                 EventType.QUALIFICATION_ANSWERED,
                 reviewer,
+                system_id=system_id,
                 item_id=item.item_id,
                 decision=decision,
                 data=data,
@@ -488,7 +504,8 @@ class Qualification:
             if (
                 result.passed
                 and _still_met(standing)
-                and started["system_id"] == self._o._system_id
+                and started["system_id"] == self._o._version_on_record()["system_id"]
+                and started["event_id"] > self._last_change()
             ):
                 self._o._db.execute(
                     "UPDATE reviewers SET qualification_status = ? WHERE reviewer_id = ?",
@@ -546,18 +563,21 @@ class Qualification:
     # ------------------------------------------------------------- status
 
     def status(self, reviewer: str) -> State:
-        """Worked out from the log: a pass counts only for the queue's current version of the
-        AI system, only if the queue has not changed version since the session started, and
-        only while its original mark is met without any voided planted error (ADR-008). The
-        recorded result never changes, and a fail never becomes a pass.
+        """Worked out from the log: a pass counts only for the version of the AI system **on
+        record** for the queue, only if the queue has not changed version since the session
+        started, and only while its original mark is met without any voided planted error
+        (ADR-008). The recorded result never changes, and a fail never becomes a pass.
+
+        If this instance's settings name another version than the one on record, the
+        answer is never ``qualified``, and ``settings_differ`` says why (ADR-013). Nothing
+        is recorded.
         """
         require_reviewer(reviewer)
         queue = self._o._queue.name
         with self._o._log.transaction():
-            changed = self._o._db.execute(
-                "SELECT IFNULL(MAX(event_id), 0) FROM events WHERE type = ? AND queue_id = ?",
-                (EventType.CONTEXT_REGISTERED.value, queue),
-            ).fetchone()[0]
+            changed = self._last_change()
+            on_record = self._o._version_on_record()
+            differ = not self._o._settings_match_record()
             voided = frozenset(voids_in_effect(self._o._db, self._o._planted))
             history = self._events_of(reviewer, queue)
             affected = tuple(
@@ -581,13 +601,23 @@ class Qualification:
                     affected=affected,
                     **standing,
                 )
-                current = started["system_id"] == self._o._system_id
-                if current and started["event_id"] > changed and _still_met(standing):
+                current = started["system_id"] == on_record["system_id"]
+                counts = current and started["event_id"] > changed and _still_met(standing)
+                if counts and not differ:
                     return State(QualificationStatus.QUALIFIED, **found)
                 earlier = earlier or found
         if earlier:
-            return State(QualificationStatus.REQUALIFICATION_REQUIRED, **earlier)
-        return State(QualificationStatus.NOT_QUALIFIED, affected=affected)
+            return State(
+                QualificationStatus.REQUALIFICATION_REQUIRED, settings_differ=differ, **earlier
+            )
+        return State(QualificationStatus.NOT_QUALIFIED, affected=affected, settings_differ=differ)
+
+    def _last_change(self) -> int:
+        """The log entry that last recorded a version for this queue, or 0."""
+        return self._o._db.execute(
+            "SELECT IFNULL(MAX(event_id), 0) FROM events WHERE type = ? AND queue_id = ?",
+            (EventType.CONTEXT_REGISTERED.value, self._o._queue.name),
+        ).fetchone()[0]
 
     def _standing(self, events: Sequence[Mapping], voided: frozenset[str]) -> dict[str, Any]:
         """What is left of a session's catches once voided planted errors are set aside."""
@@ -685,7 +715,10 @@ class Qualification:
         except ValueError as error:
             raise StoreError("a session record is damaged") from error
 
-    def _open_item(self, token: str, reviewer: str) -> _Item:
+    def _open_item(self, token: str, reviewer: str) -> tuple[_Item, str]:
+        """The item, and the AI system version its session was started under, which
+        every later entry of the session keeps.
+        """
         if not isinstance(token, str):
             raise UnknownTokenError("no session item has that token")
         item = self._read_item("token_hash", token_hash(token))
@@ -694,7 +727,7 @@ class Qualification:
             raise TransitionError("this session belongs to another reviewer")
         if any(e["type"] == EventType.QUALIFICATION_FINISHED.value for e in events):
             raise TransitionError("this session has already ended")
-        return item
+        return item, events[0]["system_id"]
 
     def _answer(self, item_id: str) -> Mapping | None:
         return next(
@@ -740,13 +773,13 @@ class Qualification:
         reviewer: str,
         *,
         data: Mapping[str, Any],
+        system_id: str,
         item_id: str | None = None,
         decision: Decision | None = None,
-        system_id: str | None = None,
     ) -> None:
         self._o._log.append(
             event_type,
-            system_id=system_id or self._o._system_id,
+            system_id=system_id,
             queue_id=self._o._queue.name,
             item_id=item_id,
             reviewer_id=reviewer,

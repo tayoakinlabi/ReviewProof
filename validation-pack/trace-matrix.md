@@ -9,7 +9,7 @@ passed: for that, make a record from a test run, as the
 Nor does a tag show that the tests are enough for your use. The deployment duties have
 no tests here: they are yours to test.
 
-66 requirements, 304 tagged tests. A test may cover several requirements, and may run with several inputs.
+67 requirements, 323 tagged tests. A test may cover several requirements, and may run with several inputs.
 
 ## REQ-001
 
@@ -269,6 +269,8 @@ Record for each event its type, UTC time, AI system version, and, where they app
   - `test_every_event_of_a_whole_workflow_says_when_what_and_who`
 - [`tests/test_schema.py`](../tests/test_schema.py)
   - `test_malformed_events_are_refused`
+- [`tests/test_version_record.py`](../tests/test_version_record.py)
+  - `test_a_voids_entry_carries_the_version_on_record`
 
 ## REQ-026
 
@@ -314,23 +316,36 @@ Stop simultaneous writers from splitting the chain. An operation that cannot get
 
 ## REQ-030
 
-Tie each item to the AI system version in force when it was submitted (model, model version, prompt version, tool schema), record each change, including a return to an earlier version, and flag the affected reviewers for requalification.
+Tie each item to the AI system version in force when it was submitted (model, model version, prompt version, tool schema), record each change, including a return to an earlier version, when it is registered or a new item is submitted under it and not when ReviewProof is only opened, and flag the affected reviewers for requalification.
 
 - [`tests/test_context_changes.py`](../tests/test_context_changes.py)
   - `test_a_prompt_version_bump_flags_the_systems_reviewers`
   - `test_each_identifying_change_counts`
   - `test_going_back_to_an_earlier_context_is_also_a_change`
   - `test_new_items_get_the_new_context_and_old_ones_keep_theirs`
+- [`tests/test_version_record.py`](../tests/test_version_record.py)
+  - `test_a_process_left_open_records_its_return_and_the_new_passes_lapse`
+  - `test_a_submission_under_other_settings_records_the_change_once_with_the_item`
+  - `test_each_queues_first_version_is_logged_even_one_another_queue_has`
+  - `test_no_command_but_register_records_a_change`
+  - `test_only_a_new_submission_or_a_registration_records_a_change`
+  - `test_register_works_whether_the_file_is_updated_before_or_after`
+  - `test_the_first_opening_records_the_first_version_and_later_ones_nothing`
 
 ## REQ-031
 
-Record a qualification session's pass criteria before it starts, require at least 10 planted errors and 5 correct items, and refuse criteria that cannot fail a reviewer who answers every item the same way.
+Start a qualification session only with settings that name the AI system version on record, record its pass criteria before it starts, require at least 10 planted errors and 5 correct items, and refuse criteria that cannot fail a reviewer who answers every item the same way.
 
 - [`tests/test_qualification.py`](../tests/test_qualification.py)
   - `test_a_session_needs_ten_defects_and_no_repeats_in_the_list`
   - `test_answering_everything_the_same_way_fails`
   - `test_bad_plans`
   - `test_the_pass_mark_cannot_change_mid_session`
+- [`tests/test_version_record.py`](../tests/test_version_record.py)
+  - `test_a_change_during_a_session_leaves_its_later_entries_under_its_version`
+  - `test_a_process_left_open_can_neither_start_a_session_nor_call_anyone_qualified`
+  - `test_a_session_keeps_its_version_whatever_settings_finish_it`
+  - `test_settings_never_used_before_get_no_session_and_nobody_qualified`
 
 ## REQ-032
 
@@ -355,11 +370,18 @@ On verification with the restricted database, check that session items, answers 
 
 ## REQ-034
 
-Report a reviewer as qualified for a queue only if they passed a session that started after the queue's latest change of AI system version, and only while they meet its pass mark without any voided planted error. (It reports this and does not stop anyone reviewing.)
+Report a reviewer as qualified for a queue only if they passed a session held under the AI system version on record that started after the queue's latest change of it, never to a process whose settings name another version, and only while they meet its pass mark without any voided planted error. (It reports this and does not stop anyone reviewing.)
 
 - [`tests/test_qualification.py`](../tests/test_qualification.py)
   - `test_a_change_during_a_session_means_it_does_not_count`
   - `test_status_follows_the_ai_system_version`
+- [`tests/test_standing.py`](../tests/test_standing.py)
+  - `test_a_pass_from_before_the_version_changed_and_changed_back_does_not_count`
+  - `test_a_pass_release_0_2_0_recorded_under_an_old_version_counts_nowhere`
+- [`tests/test_version_record.py`](../tests/test_version_record.py)
+  - `test_a_process_left_open_can_neither_start_a_session_nor_call_anyone_qualified`
+  - `test_a_process_left_open_records_its_return_and_the_new_passes_lapse`
+  - `test_settings_never_used_before_get_no_session_and_nobody_qualified`
 
 ## REQ-035
 
@@ -769,3 +791,16 @@ In the report, say how many planted items were shown to someone other than the r
   - `test_the_figure_covers_the_report_period`
   - `test_when_only_some_had_a_named_reviewer_it_says_how_many_were_checked`
   - `test_with_no_named_reviewer_it_says_not_checked_and_never_zero`
+
+## REQ-067
+
+In the report, say how many live decisions were made by a reviewer with no qualification pass that counted at the time, or that this was not checked because the queue has no session on record, and how many were on items proposed under another AI system version than the one then on record.
+
+- [`tests/test_standing.py`](../tests/test_standing.py)
+  - `test_a_failed_session_gives_no_pass`
+  - `test_a_pass_from_before_the_version_changed_and_changed_back_does_not_count`
+  - `test_a_pass_release_0_2_0_recorded_under_an_old_version_counts_nowhere`
+  - `test_every_decision_is_judged_as_status_judged_it_then`
+  - `test_it_is_zero_when_everyone_deciding_held_a_pass`
+  - `test_the_figures_cover_the_report_period`
+  - `test_with_no_session_on_record_it_says_not_checked_and_never_zero`

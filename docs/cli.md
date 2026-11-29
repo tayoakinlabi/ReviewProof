@@ -33,8 +33,11 @@ Options: `--db`, `--planted`.
 ## `rp system register`
 
 Record a new version of the AI system behind a queue and list the reviewers who now need
-requalification. **Update the settings file too**: the file wins the next time ReviewProof
-opens.
+requalification. With no new values, it records what the settings file says, if that differs
+from the version on record. It says which version it recorded, **which may be an earlier
+one.** The settings file must say the same: a new item submitted with other settings records
+their version. No other `rp` command records a change. See
+[when your AI system changes](guides/integration.md#when-your-ai-system-changes).
 
 Options: `--config`, `--db`, `--planted`, `--queue`, `--model-id`, `--model-version`,
 `--prompt-version`, `--tool-schema-hash`.
@@ -206,16 +209,20 @@ Options: `--config`, `--db`, `--planted`, `--queue`.
 
 ## `rp qualify status`
 
-Show whether a reviewer is qualified for the queue's current version of the AI system. If a
-planted error in their session has been voided, it says how many of the rest they caught,
-and whether the pass still counts.
+Show whether a reviewer is qualified for the version of the AI system on record for the
+queue. If a planted error in their session has been voided, it says how many of the rest
+they caught, and whether the pass still counts. **If your settings name another version, it
+cannot say:** it names both versions, records nothing and ends with exit status 2.
 
 Options: `--config`, `--db`, `--planted`, `--queue`, `--reviewer`.
 
 ## `rp report`
 
 Verify the evidence, then make the report for QA: one page of HTML, or CSV. If the evidence
-does not verify, no scores are shown, and an HTML report says why.
+does not verify, no scores are shown, and an HTML report says why. For each queue the HTML
+also says how many live decisions were made by a reviewer with no qualification pass that
+counted at the time, or that this was not checked because the queue has no session, and how
+many were on items proposed under another version than the one then on record.
 
 Options: `--config`, `--db`, `--planted`, `--queue` (repeatable), `--since` (`30d`, `12h`,
 `4w` or a date), `--expect-head`, `--format` (`html` or `csv`), `--out`, `--individuals`.

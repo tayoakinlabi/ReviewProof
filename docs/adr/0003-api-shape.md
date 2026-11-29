@@ -8,7 +8,9 @@
   edits are worked out by ReviewProof; execution results and failures, feedback, context
   changes, adapters, and what a review screen may show)
 - **Also amended by:** [ADR-005](0005-adapters.md) (repeating `submit` safely, three methods
-  for paused agents, and what server code can learn about a pair)
+  for paused agents, and what server code can learn about a pair) and
+  [ADR-013](0013-changes-from-the-fourth-use-case.md) (which actions record a change of the AI
+  system: the settings file no longer wins merely because ReviewProof is opened)
 
 ## Context
 

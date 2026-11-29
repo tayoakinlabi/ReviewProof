@@ -17,6 +17,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from reviewproof.feedback import Outcome, score
+from reviewproof.metrics import eligibility
+from reviewproof.metrics.eligibility import AtDecision
 from reviewproof.models import Decision, DefectClass, EventType
 from reviewproof.store.eventlog import Head, VerifyResult, verify
 from reviewproof.store.schema import StoreError, open_readonly
@@ -89,6 +91,8 @@ class ItemRecord:
     #: For a planted item: the reviewer named when it was submitted, if one was
     #: (ADR-012). From the restricted database; the log's commitment does not cover it.
     named_reviewer: str | None = None
+    #: For a decided item, how things stood then (ADR-013). See ``eligibility``.
+    at_decision: AtDecision | None = None
 
     @property
     def planted(self) -> bool:
@@ -136,6 +140,8 @@ class Projection:
     contexts: dict[str, Context] = field(default_factory=dict)
     refusals: tuple[Refusal, ...] = ()
     head: Head = Head(0, "0" * 64)
+    #: Queues with any qualification session on record.
+    queues_with_sessions: frozenset[str] = frozenset()
 
 
 def load(db: str | Path, planted_db: str | Path, expected_head: Head | None = None) -> Projection:
@@ -170,7 +176,16 @@ def project(
         finally:
             oversight.execute("COMMIT")
         voided = {name: void.reason.value for name, void in result.voids.items()}
-        return _fold(events, _planted_items(planted), result.head, voided)
+        parsed = [{**event, "data": json.loads(event["data"])} for event in events]
+        stood, with_sessions = eligibility.at_decisions(
+            parsed, eligibility.read(planted, parsed, result.voids)
+        )
+        projected = _fold(events, _planted_items(planted), result.head, voided)
+        return replace(
+            projected,
+            records=tuple(replace(r, at_decision=stood.get(r.item_id)) for r in projected.records),
+            queues_with_sessions=with_sessions,
+        )
     except sqlite3.Error as error:
         raise StoreError(f"cannot read the evidence: {error}") from error
 

@@ -161,7 +161,7 @@ class Voids:
                 void = self._read(void.void_id)
             self._o._log.append(
                 EventType.PLANTED_VOIDED,
-                system_id=self._o._system_id,
+                system_id=self._o._version_on_record()["system_id"],
                 queue_id=self._o._queue.name,
                 data={"commitment": commitment_for(self._o._planted, void)},
             )

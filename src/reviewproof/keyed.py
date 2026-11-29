@@ -48,6 +48,22 @@ class _Keyed:
         return self.events[0]["data"]
 
 
+def _refusal(differing: list[str]) -> str:
+    *others, last = differing
+    named = f"{', '.join(others)} and {last}" if others else last
+    message = (
+        f"this key was already used, and what differs now is the {named}. A key names one "
+        "proposed action. If the proposal is built in code that can run again, build it "
+        "first and keep it."
+    )
+    if "reviewer" in differing:
+        message += (
+            " A reviewer function must give the same name every time, even after a "
+            "ticket is passed on."
+        )
+    return message
+
+
 class KeyedSubmissions:
     """One queue's keyed submissions. Call the methods inside ``log.transaction()``."""
 
@@ -74,17 +90,20 @@ class KeyedSubmissions:
         if not items:
             return None
         real = self._real(items)
-        same = (
-            real.entry.target_id == target_id
-            and real.reviewer == reviewer
-            and payload_hash(payload, real.entry.payload_salt) == real.submitted["payload_hash"]
-        )
-        if not same:
-            raise OversightError(
-                "this key was already used for a different target, payload or reviewer. A key "
-                "names one proposed action. If the proposal is built in code that can run "
-                "again, build it first and keep it."
+        digest = payload_hash(payload, real.entry.payload_salt)
+        # Compared with the real item only, so naming what differs says nothing about a
+        # planted one. No value or name is repeated.
+        differing = [
+            what
+            for what, differs in (
+                ("target", real.entry.target_id != target_id),
+                ("content", digest != real.submitted["payload_hash"]),
+                ("reviewer", real.reviewer != reviewer),
             )
+            if differs
+        ]
+        if differing:
+            raise OversightError(_refusal(differing))
         if schema is None and len(items) > 1:
             raise OversightError(
                 "the item schema cannot be used, so the earlier tickets cannot be shown alike"

@@ -1,6 +1,8 @@
 # ADR-006: Reviewer qualification sessions
 
-- **Status:** Accepted. Parts are changed by [ADR-008](0008-voiding-planted-errors.md) (voiding).
+- **Status:** Accepted. Parts are changed by [ADR-008](0008-voiding-planted-errors.md) (voiding)
+  and [ADR-013](0013-changes-from-the-fourth-use-case.md) ("current version" means the version
+  on record, whoever asks; a session starts only with settings that name it)
 - **Date:** 2026-11-26
 
 ## Context

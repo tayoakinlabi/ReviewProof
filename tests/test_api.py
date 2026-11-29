@@ -619,10 +619,15 @@ def test_a_new_model_version_is_a_new_context_and_old_items_keep_theirs(deployme
     )
     new = deployment.open(config=newer)
     new.shown(ticket.token, "r-1")
+    recorded = "SELECT system_id FROM events WHERE type = 'context_registered'"
+    assert len(deployment.query(recorded)) == 1  # opening and reviewing record nothing
+    new.submit(item(1))
     rows = deployment.query("SELECT type, system_id FROM events ORDER BY event_id")
     systems = [r["system_id"] for r in rows if r["type"] == "context_registered"]
     assert len(set(systems)) == 2
-    assert rows[-1] == {"type": "shown", "system_id": systems[0]}
+    [shown] = [r for r in rows if r["type"] == "shown"]
+    assert shown == {"type": "shown", "system_id": systems[0]}
+    assert rows[-1]["system_id"] == systems[1]
     [queue] = deployment.query("SELECT system_id FROM queues")
     assert queue["system_id"] == systems[1]
 

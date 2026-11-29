@@ -133,6 +133,15 @@ def _abandon(args: argparse.Namespace, qualification) -> int:
 
 def _status(args: argparse.Namespace, qualification) -> int:
     state = qualification.status(args.reviewer)
+    if state.settings_differ:
+        print(
+            "error: cannot say: your settings name another version of the AI system than "
+            f"the one on record ({qualification._o._versions_text()}). Nothing was "
+            "recorded. Correct the settings file, or record the change with rp system "
+            "register.",
+            file=sys.stderr,
+        )
+        return common.EXIT_ERROR
     print(f"{args.reviewer}: {state.status.value.replace('_', ' ')}")
     if state.session_id:
         print(f"  passed session {state.session_id} on {state.passed_at[:10]}")

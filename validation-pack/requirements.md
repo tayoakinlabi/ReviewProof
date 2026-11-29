@@ -90,11 +90,11 @@ reusing its number. Mark any requirement that does not apply to your intended us
 
 | ID | The software shall |
 | --- | --- |
-| REQ-030 | Tie each item to the AI system version in force when it was submitted (model, model version, prompt version, tool schema), record each change, including a return to an earlier version, and flag the affected reviewers for requalification. |
-| REQ-031 | Record a qualification session's pass criteria before it starts, require at least 10 planted errors and 5 correct items, and refuse criteria that cannot fail a reviewer who answers every item the same way. |
+| REQ-030 | Tie each item to the AI system version in force when it was submitted (model, model version, prompt version, tool schema), record each change, including a return to an earlier version, when it is registered or a new item is submitted under it and not when ReviewProof is only opened, and flag the affected reviewers for requalification. |
+| REQ-031 | Start a qualification session only with settings that name the AI system version on record, record its pass criteria before it starts, require at least 10 planted errors and 5 correct items, and refuse criteria that cannot fail a reviewer who answers every item the same way. |
 | REQ-032 | Keep qualification planted errors separate from live ones, never give a reviewer one from an earlier session of theirs, and never execute a session item or count it in live metrics. |
 | REQ-033 | On verification with the restricted database, check that session items, answers and results are unchanged, and work each result out again. |
-| REQ-034 | Report a reviewer as qualified for a queue only if they passed a session that started after the queue's latest change of AI system version, and only while they meet its pass mark without any voided planted error. (It reports this and does not stop anyone reviewing.) |
+| REQ-034 | Report a reviewer as qualified for a queue only if they passed a session held under the AI system version on record that started after the queue's latest change of it, never to a process whose settings name another version, and only while they meet its pass mark without any voided planted error. (It reports this and does not stop anyone reviewing.) |
 
 ### Metrics, reports and alerts
 
@@ -186,6 +186,14 @@ See [ADR-012](../docs/adr/0012-changes-from-the-third-use-case.md).
 | --- | --- |
 | REQ-066 | In the report, say how many planted items were shown to someone other than the reviewer named when they were submitted, and how many could be checked. |
 
+### Who decided, and on what
+
+See [ADR-013](../docs/adr/0013-changes-from-the-fourth-use-case.md).
+
+| ID | The software shall |
+| --- | --- |
+| REQ-067 | In the report, say how many live decisions were made by a reviewer with no qualification pass that counted at the time, or that this was not checked because the queue has no session on record, and how many were on items proposed under another AI system version than the one then on record. |
+
 ## Deployment duties
 
 For each duty, record how you meet it and how you tested it. Where the tool's design records
@@ -208,7 +216,7 @@ explain why, see the [design records](../docs/adr/) and the
 | DEP-012 | Have qualified staff write and approve realistic planted errors, from synthetic data or de-identified data, which may be real output handled as in DEP-020, with a real defect in each. Keep enough of them, in a planned mix of kinds, replace ones reviewers may know, and act on recorded shortfalls. | **[FILL]** |
 | DEP-013 | Tell reviewers about the program, limit who sees individual results and for what purpose, and complete the privacy, employment and works-council reviews that apply to you. | **[FILL]** |
 | DEP-014 | Decide in your procedures who may review without a current qualification, and enforce it. | **[FILL]** |
-| DEP-015 | Keep the settings file under change control. Thresholds apply to past decisions when a report is made, and the file's AI system version replaces the recorded one. | **[FILL]** |
+| DEP-015 | Keep the settings file under change control. Thresholds apply to past decisions when a report is made, and the file's AI system version replaces the recorded one when a new item is submitted under it or it is registered. At a change of version, stop programs that submit the old one first, and decide what happens to items still waiting. | **[FILL]** |
 | DEP-016 | Handle ReviewProof's errors as the guides describe. After a write that failed or could not be recorded, have a person check the target system. With an adapter, meet every condition in its guide. | **[FILL]** |
 | DEP-017 | Decide what your agent library, model provider and tracing tools may send and store, and set them accordingly. Some send tracing data by default. | **[FILL]** |
 | DEP-018 | Fix the versions of ReviewProof and of your agent library, test them with data representative of your work before use, and test again before changing either. | **[FILL]** |

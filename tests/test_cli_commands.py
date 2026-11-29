@@ -205,6 +205,11 @@ def test_system_register(ready, capsys):
     assert rp("system", "register", *arguments, "--model-version", "2.0") == 0
     out = capsys.readouterr().out
     assert "0 reviewer(s) flagged" in out and "update" in out
+    assert "Recorded model demo-model 2.0, prompt 1" in out
+    # With no new values, it records what the file says, here the earlier version.
+    assert rp("system", "register", *arguments) == 0
+    out = capsys.readouterr().out
+    assert "Recorded model demo-model 1.0, prompt 1" in out and "update" not in out
     assert rp("system", "register", *arguments) == 2
     assert "nothing that identifies" in capsys.readouterr().err
 

@@ -104,10 +104,12 @@ def test_a_change_must_change_something_valid(worked, change, message):
     assert set(statuses(deployment).values()) == {"not_qualified"}
 
 
-def test_changing_the_settings_file_flags_reviewers_on_next_open(worked, caplog):
+def test_changing_the_settings_file_flags_reviewers_on_the_next_submission(worked, caplog):
     deployment, ov = worked
     ov.close()
-    deployment.open(config=changed_config(deployment.config, model_version="2.0"))
+    changed = deployment.open(config=changed_config(deployment.config, model_version="2.0"))
+    assert set(statuses(deployment).values()) == {"not_qualified"}
+    changed.submit(item(2))
     assert set(statuses(deployment).values()) == {"requalification_required"}
     assert "2 reviewer(s) need requalification" in caplog.text
 

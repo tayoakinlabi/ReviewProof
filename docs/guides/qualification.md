@@ -78,6 +78,7 @@ counts as not passed.
   for qualification and coaching.
 - **A retake needs new planted errors.** ReviewProof refuses ones the reviewer has had. Keep
   a reserve, and use different items for people who can talk to each other.
+- **A change of version** is covered [below](#5-when-your-ai-system-changes).
 - **Requalification:** after any change to the AI system's model, prompt or tools, a pass no
   longer counts. Check with `rp qualify status --queue ... --reviewer ...`.
 - ReviewProof **does not stop** an unqualified person reviewing. Your application or procedure
@@ -87,3 +88,29 @@ counts as not passed.
   session's recorded result, but a pass then counts only if the original `min_caught` is met
   without it. A fail never becomes a pass. **A mark that requires every planted error leaves no
   room:** one void ends every pass that included it.
+
+## 5. When your AI system changes
+
+> **With release 0.2.0, restart everything when your AI system's version changes.** A process
+> still running with old settings can report a reviewer as qualified when they are not, and
+> its new items are not recorded as a change. Opening ReviewProof with old settings, even with
+> `rp qualify status`, cancels every pass. So: stop every program and scheduled job that uses
+> ReviewProof, including review screens and `rp` commands; update the **one** settings file
+> they all read; then start them again, and only then qualify reviewers. Do not run two
+> versions on one queue. If a program with old settings may have run after a change, restart
+> everything and requalify the reviewers it served.
+>
+> The rest of this section describes the source, which will be release 0.3.0.
+
+A pass counts only for the version of the AI system **on record** for the queue, and only if
+its session started after the latest change. So after a change, everyone needs a new session,
+with planted errors they have not had.
+
+- **Record the change before the sessions,** with `rp system register`. A session starts only
+  with settings that name the version on record.
+- `rp qualify status` with other settings says that it cannot answer, and records nothing.
+- A session already started can be finished with any settings, and keeps its version.
+
+The [integration guide](integration.md#when-your-ai-system-changes) gives the order of
+steps, and what to do with items still waiting. The report's **Who decided, and on what**
+counts live decisions by reviewers with no pass that counted at the time.

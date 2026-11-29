@@ -30,7 +30,12 @@ ReviewProof cannot enforce most of these. Your application must.
    Where `ReviewedTool` or `gate` submits for you, give `enqueue_for(ticket, reviewer)` instead
    of `enqueue(ticket)`, and you are told who. **ReviewProof does not enforce this:**
    `shown()` and `decided()` accept any reviewer. The report counts planted items that were
-   shown to someone other than the one named.
+   shown to someone other than the one named. **Pass tickets on only when you must.** Move
+   together those that arrived together, keep giving `submit()` and your `reviewer` function
+   the **first** name, and expect that the new person may have met a planted error before.
+   Such a second sight is left out of scores and counted as a repeat. ReviewProof cannot
+   suggest a safe person: an answer about one ticket that depended on whether it is planted
+   would show which it is.
 8. **Keep reviewers away from both database files.** `planted.db` is the restricted one: give
    write access only to the application and QA administrators.
 
@@ -261,9 +266,45 @@ run a scheduled job that calls `oversight.feedback(reviewer, batch=True)`.
 
 ## When your AI system changes
 
-Call `oversight.register_system(model_version=..., prompt_version=...)`, and update the settings
-file too: the file wins the next time ReviewProof opens. Reviewers who worked under another
-version are flagged for requalification.
+> **With release 0.2.0, restart everything when your AI system's version changes.** A process
+> still running with old settings can report a reviewer as qualified when they are not, and
+> its new items are not recorded as a change. Opening ReviewProof with old settings, even with
+> `rp qualify status`, cancels every pass. So: stop every program and scheduled job that uses
+> ReviewProof, including review screens and `rp` commands; update the **one** settings file
+> they all read; then start them again, and only then qualify reviewers. Do not run two
+> versions on one queue. If a program with old settings may have run after a change, restart
+> everything and requalify the reviewers it served.
+>
+> The rest of this section describes the source, which will be release 0.3.0.
+
+ReviewProof keeps one **version on record** for each queue: the model, model version, prompt
+version and tool schema. Change it in this order:
+
+1. Stop every program that submits with the old version.
+2. Update the settings file that all your programs read.
+3. Record the change: `rp system register --queue QUEUE-NAME`, or `register_system()`. It
+   lists the reviewers who must now requalify.
+4. [Requalify](qualification.md) them, if your procedures require it.
+5. Start submitting again.
+
+**Only a new submission or a registration records a change** (and a queue's first opening
+records its first version). Opening ReviewProof, reviewing, executing, repeating a keyed
+submission, qualification, voiding and the other `rp` commands record nothing. So:
+
+- If you skip step 3, your first submission records the change, but until then nobody
+  counts as qualified for the new version, and no session can be started with it.
+- A program left running on the old version **records the old version again** when it
+  submits, and passes for the new one lapse. A warning is logged. Two versions submitting to
+  one queue change the record each time they alternate: use a queue for each.
+- While the old version is still submitting, passes for the new one will not last.
+- `status()` never says a reviewer is qualified to a program whose settings name another
+  version than the one on record. Its answer has `settings_differ` set.
+
+**Items still waiting at a change** keep the version they were proposed under. ReviewProof
+runs a decision on them like any other. Decide in your procedures what happens to them; the
+strictest choice is to hold them for someone qualified on the new version. The report counts
+decisions on such items, and decisions by reviewers with no pass that counted at the time.
+ReviewProof cannot tell that your settings are true to the model in use.
 
 ## Checking the evidence
 

@@ -59,10 +59,23 @@ rp qualify status --queue QUEUE-NAME --reviewer REVIEWER-ID
 
 It answers `not qualified`, `qualified` or `requalification required`.
 
-**When ReviewProof withdraws a pass:** only when the queue's registered AI system version
-changes, meaning the model, model version, prompt version or tool schema. A pass counts only if
-its session started after the latest change. Record a change in the settings file, or with
-`rp system register` **and** the settings file, which otherwise puts the old version back.
+If the settings used name another version than the one on record, the command says so and
+gives no answer. Do not let a program treat that as a pass.
+
+**When a change of version withdraws a pass:** when the version on record for the queue
+changes, meaning the model, model version, prompt version or tool schema. A pass counts only
+if its session was held under that version and started after the latest change. A change is
+recorded when it is registered, or when a new item is submitted under it. In this order:
+stop the programs that submit the old version, update the settings file, run
+`rp system register`, requalify, and start again
+([how](../docs/guides/integration.md#when-your-ai-system-changes)). A program left running
+on the old version records it again when it submits, and passes lapse.
+
+At each [metric review](sop-metric-review.md), read **Who decided, and on what** in the
+report: live decisions without a pass that counted, and on items proposed under another
+version. **[FILL: what you do when either is above what your procedures allow.]**
+
+**What happens to items still waiting at a change:** **[FILL]**.
 
 **A pass never expires with time.** A changed procedure, item format or review screen, a long
 absence, or poor live results do not withdraw it either. Set your own triggers, track them in

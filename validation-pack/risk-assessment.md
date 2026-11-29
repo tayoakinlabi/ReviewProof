@@ -75,7 +75,7 @@ function changes, and on what you decide from the results.
 
 | ID | What could go wrong | Effect | Controls in the software | Your controls | Proposed | Why | Your rating and reason |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| RISK-016 | An unqualified reviewer, or one qualified for an older AI system version, keeps reviewing | Review by someone not shown to be able | REQ-030, REQ-031, REQ-032, REQ-034 | DEP-014 | High, if qualification is required | The software reports status but blocks no one | **[FILL]** |
+| RISK-016 | An unqualified reviewer, or one qualified for an older AI system version, keeps reviewing | Review by someone not shown to be able | REQ-030, REQ-031, REQ-032, REQ-034, REQ-067 | DEP-014, DEP-015 | High, if qualification is required | The software reports status but blocks no one | **[FILL]** |
 | RISK-017 | Individual results are seen or used beyond their purpose | Harm to staff; legal breach; loss of trust | REQ-023, REQ-040, REQ-041, REQ-042 | DEP-007, DEP-008, DEP-013 | Assess under your privacy rules | A risk to people more than to product quality | **[FILL]** |
 | RISK-018 | Regulated content leaves your systems | Disclosure of confidential or personal data | REQ-023, REQ-043 | DEP-017 | Assess under your data rules | ReviewProof sends only alerts, but your agent library or model provider may send more | **[FILL]** |
 

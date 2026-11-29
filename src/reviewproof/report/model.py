@@ -126,6 +126,20 @@ class Routing:
 
 
 @dataclass(frozen=True)
+class Standing:
+    """Who decided, and on what, as things stood at each decision (ADR-013). Real and
+    planted items count alike. It names nobody.
+    """
+
+    decided: int
+    #: Decisions by a reviewer with no pass that counted then. None when the queue has
+    #: no qualification session on record, which is not the same as there being none.
+    without_pass: int | None
+    #: Decisions on items proposed under another version than the one then on record.
+    other_version: int
+
+
+@dataclass(frozen=True)
 class QueueReport:
     name: str
     task: str
@@ -137,6 +151,7 @@ class QueueReport:
     checks: tuple[Check, ...]
     programme: Programme
     routing: Routing
+    standing: Standing
     #: None unless individual results were asked for.
     reviewers: tuple[ReviewerResult, ...] | None
     voided: Voided | None = None
@@ -322,8 +337,18 @@ def _queue(
         checks=tuple(checks),
         programme=programme,
         routing=_routing(records),
+        standing=_standing(records, queue.name in projection.queues_with_sessions),
         reviewers=reviewers,
         voided=voided_summary(records, hides),
+    )
+
+
+def _standing(records: Sequence[ItemRecord], has_sessions: bool) -> Standing:
+    decided = [r.at_decision for r in records if r.at_decision is not None]
+    return Standing(
+        decided=len(decided),
+        without_pass=sum(a.without_pass for a in decided) if has_sessions else None,
+        other_version=sum(a.other_version for a in decided),
     )
 
 

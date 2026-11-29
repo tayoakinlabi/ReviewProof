@@ -118,6 +118,25 @@ class _Submission:
     trace_hash: str
 
 
+@dataclass(frozen=True)
+class _Change:
+    """What recording a version led to."""
+
+    flagged: tuple[str, ...] = ()
+    #: The queue went back to a version it had before.
+    returned: bool = False
+
+
+_NO_CHANGE = _Change()
+
+
+def _version_text(version: Mapping[str, Any]) -> str:
+    return (
+        f"model {version.get('model_id')} {version.get('model_version')}, "
+        f"prompt {version.get('prompt_version')}, tools {version.get('tool_schema_hash')}"
+    )
+
+
 class Oversight:
     """One queue's gate and log.
 
@@ -160,7 +179,7 @@ class Oversight:
             self._log = EventLog(self._db, clock)
             self._records = Records(self._db, self._log, settings.name)
             self._gate = Gate(self._planted, self._db, self._config, self._rng, clock)
-            self._system_id, _ = self._record_context(self._context)
+            self._open_queue()
         except BaseException:
             self.close()
             raise
@@ -226,6 +245,10 @@ class Oversight:
                 earlier = self._keys().replay(key, item.target_id, payload, reviewer, schema)
                 if earlier is not None:
                     return earlier
+            # Before the item, which is labelled with this version. The change is
+            # recorded with the item, or not at all (ADR-013). Every submission is
+            # compared, so that a process left running on an old version is recorded.
+            system_id, change = self._version_for_submission()
             real = self._register_real(item.target_id, payload, payload_salt, trace)
             entries = [real]
             # Without the schema, fields could not be ordered alike, so nothing is planted.
@@ -238,7 +261,8 @@ class Oversight:
                 entries = self._keep_key(key, reviewer, entries)
             now = self._clock()
             for entry in entries:
-                self._write(entry, schema, now)
+                self._write(entry, schema, now, system_id)
+        self._warn_of(change)
         return [
             Ticket(entry.token, schema.arrange(entry.payload) if schema else entry.payload)
             for entry in entries
@@ -295,7 +319,9 @@ class Oversight:
             trace_digest([], injection.payload_salt),
         )
 
-    def _write(self, entry: _Submission, schema: ItemSchema | None, now: str) -> None:
+    def _write(
+        self, entry: _Submission, schema: ItemSchema | None, now: str, system_id: str
+    ) -> None:
         digest = payload_hash(entry.payload, entry.payload_salt)
         self._db.execute(
             "INSERT INTO items (item_id, queue_id, system_id, token_hash, payload_hash, "
@@ -303,7 +329,7 @@ class Oversight:
             (
                 entry.item_id,
                 self._queue.name,
-                self._system_id,
+                system_id,
                 token_hash(entry.token),
                 digest,
                 now,
@@ -312,7 +338,7 @@ class Oversight:
         names = schema.property_names if schema else ()
         self._log.append(
             EventType.SUBMITTED,
-            system_id=self._system_id,
+            system_id=system_id,
             queue_id=self._queue.name,
             item_id=entry.item_id,
             data={
@@ -568,9 +594,11 @@ class Oversight:
         intended_use: str | None = None,
     ) -> list[str]:
         """Record that the AI system changed, and flag its reviewers for requalification.
+        With no values, it records what this instance's settings say.
 
         Returns the flagged reviewer IDs. Items submitted before keep their old context.
-        **Update the settings file too:** the next time ReviewProof opens, the file wins.
+        **The settings file must say the same:** a new item submitted with other
+        settings records their version again.
         """
         changes = {
             name: value
@@ -587,16 +615,71 @@ class Oversight:
             context = replace(self._context, **changes)
         except (TypeError, ValueError) as error:
             raise OversightError(str(error)) from error
-        if context.fingerprint == self._context.fingerprint:
-            raise OversightError(
-                "nothing that identifies the context changed: pass a new model, prompt or "
-                "tool-schema value"
-            )
-        self._system_id, flagged = self._record_context(context)
+        with self._log.transaction():
+            if context.fingerprint == self._version_on_record()["fingerprint"]:
+                raise OversightError(
+                    "nothing that identifies the context differs from the version on "
+                    "record: change a model, prompt or tool-schema value, here or in "
+                    "the settings file"
+                )
+            _, change = self._record_context(context)
         self._context = context
-        return flagged
+        self._warn_of(change)
+        return list(change.flagged)
 
-    def _record_context(self, context: OversightContext) -> tuple[str, list[str]]:
+    def _open_queue(self) -> None:
+        """Record the version of a queue opened for the first time. **Otherwise opening
+        records no version** (ADR-013): a process with out-of-date settings would
+        cancel every qualification pass just by being opened. The queue's other settings
+        are copied into the database.
+        """
+        with self._log.transaction():
+            on_record = self._version_on_record()
+            if on_record is None:
+                change = self._record_context(self._context)[1]
+            else:
+                change = _NO_CHANGE
+                self._save_queue(on_record["system_id"])
+        self._warn_of(change)
+
+    def _version_on_record(self) -> dict[str, str] | None:
+        """The AI system version recorded for this queue, or None before the first."""
+        cursor = self._db.execute(
+            "SELECT s.system_id, s.fingerprint, s.model_id, s.model_version, "
+            "s.prompt_version, s.tool_schema_hash FROM queues q "
+            "JOIN systems s ON s.system_id = q.system_id WHERE q.queue_id = ?",
+            (self._queue.name,),
+        )
+        row = cursor.fetchone()
+        if row is None:
+            return None
+        return dict(zip((column[0] for column in cursor.description), row, strict=True))
+
+    def _settings_match_record(self) -> bool:
+        """Whether these settings name the version on record. Read afresh each time:
+        another process may have recorded another since this one opened.
+        """
+        on_record = self._version_on_record()
+        return on_record is not None and on_record["fingerprint"] == self._context.fingerprint
+
+    def _record_text(self) -> str:
+        return _version_text(self._version_on_record() or {})
+
+    def _versions_text(self) -> str:
+        return (
+            f"on record: {self._record_text()}; in your settings: "
+            f"{_version_text(vars(self._context))}"
+        )
+
+    def _version_for_submission(self) -> tuple[str, _Change]:
+        """The ID to label a new item with, recording these settings' version first if
+        another is on record. Call inside the log's transaction.
+        """
+        if self._settings_match_record():
+            return self._version_on_record()["system_id"], _NO_CHANGE
+        return self._record_context(self._context)
+
+    def _record_context(self, context: OversightContext) -> tuple[str, _Change]:
         """Put the queue and its context on record. If the queue's context has changed, or a
         system gets a new one, flag the reviewers who worked under another.
         """
@@ -630,9 +713,20 @@ class Oversight:
             ).fetchone()
             previous = None if current is None else current[0]
             moved = previous is not None and previous != system_id
+            # Whether this queue itself has had the version: another queue's use of it
+            # does not make it an earlier one here. Asked before anything is appended.
+            returned = moved and bool(
+                self._db.execute(
+                    "SELECT 1 FROM events WHERE queue_id = ? AND system_id = ? LIMIT 1",
+                    (self._queue.name, system_id),
+                ).fetchone()
+            )
             flagged: list[str] = []
             if row is None or moved:
                 flagged = self._flag_for_requalification(context.system, system_id)
+            # Each queue's first version is logged too, even one another queue already
+            # has: reports follow a queue's versions through the log.
+            if previous is None or moved:
                 self._log.append(
                     EventType.CONTEXT_REGISTERED,
                     system_id=system_id,
@@ -645,13 +739,22 @@ class Oversight:
                     },
                 )
             self._save_queue(system_id)
-        if flagged:
+        return system_id, _Change(tuple(flagged), returned=returned)
+
+    def _warn_of(self, change: _Change) -> None:
+        """Call once the change is committed."""
+        if change.returned:
+            _log.warning(
+                "an earlier version of the AI system behind queue %r has been recorded again. "
+                "Is a process with old settings still running?",
+                self._queue.name,
+            )
+        if change.flagged:
             _log.warning(
                 "the AI system behind queue %r changed; %d reviewer(s) need requalification",
                 self._queue.name,
-                len(flagged),
+                len(change.flagged),
             )
-        return system_id, flagged
 
     def _flag_for_requalification(self, system_name: str, system_id: str) -> list[str]:
         """Everyone who reviewed or qualified under another context of this system."""

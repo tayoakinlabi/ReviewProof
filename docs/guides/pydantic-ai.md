@@ -13,6 +13,10 @@ pip install "reviewproof[pydantic-ai]"
 
 On Python 3.10, that installs ReviewProof without Pydantic AI.
 
+**On Windows, keep your environment's folder path short.** `pydantic-ai-slim` 2.76.0 holds
+files deep in its own folders, and in a deeply nested folder `pip` failed with "No such file
+or directory", at a path of 260 characters.
+
 ## First: catch `RunStopped`
 
 **When a reviewed tool fails, the adapter raises `RunStopped`, and `except Exception` does not

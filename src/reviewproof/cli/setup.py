@@ -36,8 +36,8 @@ def add_parsers(subparsers: argparse._SubParsersAction) -> None:
         "register",
         help="record a new model, prompt or tool version",
         description="Record a new version for a queue's AI system and flag its reviewers for "
-        "requalification. Update the settings file too: the next time ReviewProof opens, the "
-        "file wins.",
+        "requalification. With no new values, record what the settings file says. The file "
+        "must say the same: a new item submitted with other settings records their version.",
         epilog="Exit status: 0 done, 2 could not run.",
     )
     common.add_settings(register)
@@ -76,11 +76,19 @@ def run_register(args: argparse.Namespace) -> int:
                 prompt_version=args.prompt_version,
                 tool_schema_hash=args.tool_schema_hash,
             )
+            recorded = oversight._context
+            recorded_text = oversight._record_text()
     except _ERRORS as error:
         print(f"error: {error}", file=sys.stderr)
         return common.EXIT_ERROR
-    print(f"Recorded. {len(flagged)} reviewer(s) flagged for requalification.")
+    print(f"Recorded {recorded_text}.")
+    print(f"{len(flagged)} reviewer(s) flagged for requalification.")
     for reviewer in flagged:
         print(f"  {reviewer}")
-    print(f"Now update {args.config} to match, or the old version will be recorded again.")
+    system = config.queues[args.queue].system
+    if config.systems[system].fingerprint != recorded.fingerprint:
+        print(
+            f"Now update {args.config} to match: a new item submitted with the old settings "
+            "would record the old version again."
+        )
     return common.EXIT_OK

@@ -11,7 +11,15 @@ from html import escape
 
 from reviewproof.metrics.checks import CLASS_NAMES, Check, State, percent
 from reviewproof.metrics.stats import Rate
-from reviewproof.report.model import Group, QueueReport, Report, ReviewerResult, Routing, Voided
+from reviewproof.report.model import (
+    Group,
+    QueueReport,
+    Report,
+    ReviewerResult,
+    Routing,
+    Standing,
+    Voided,
+)
 from reviewproof.store.eventlog import VerifyResult
 
 _STYLE = """
@@ -148,6 +156,7 @@ def _queue(queue: QueueReport) -> str:
     if queue.reviewers is not None:
         parts.append(_reviewers(queue, queue.reviewers))
     parts.append(_programme(queue))
+    parts.append(_standing(queue.standing))
     return "\n".join(parts)
 
 
@@ -493,6 +502,35 @@ def _programme(queue: QueueReport) -> str:
         "matters. The reviewer named for each comes from the restricted database: the "
         "software refuses to change those rows, but the log's commitment does not cover "
         "the reviewer's name.</p>"
+    )
+
+
+def _standing(standing: Standing) -> str:
+    if standing.without_pass is None:
+        without = "not checked: no qualification session is on record for this queue"
+    else:
+        without = f"{standing.without_pass} of {standing.decided}"
+    rows = [
+        ("Live decisions by a reviewer with no pass that counted at the time", without),
+        (
+            "Live decisions on items proposed under another version than the one then on record",
+            f"{standing.other_version} of {standing.decided}",
+        ),
+    ]
+    lines = "".join(f"<div>{name}: <strong>{value}</strong></div>" for name, value in rows)
+    note = ""
+    if standing.without_pass:
+        note = (
+            "<p class='small'>Your procedures decide who may review without a pass. If "
+            "they require one, check how your application enforces it.</p>"
+        )
+    return (
+        "<h3>Who decided, and on what</h3>"
+        f'<div class="cols">{lines}</div>'
+        + note
+        + "<p class='small muted'>Worked out from the verified log and the records behind "
+        "it, for each decision as things stood then. Real and planted items count alike. "
+        "ReviewProof reports this and blocks nobody.</p>"
     )
 
 
