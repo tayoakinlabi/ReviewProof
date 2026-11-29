@@ -95,6 +95,11 @@ def test_a_demo_reviewer_completes_a_session(folder, capsys):
     assert set(sheet) == {"session_id", "reviewer", "queue", "items"}
     assert all(set(i) == {"token", "payload"} for i in sheet["items"])
     worksheet = (folder.path / "sheet.json").read_text("utf-8")
+    # The tokens are random, so one can spell what is searched for by chance: in about one run
+    # in 1,300, "Q-" and three digits. Only something shaped like a token is taken out.
+    for entry in sheet["items"]:
+        assert re.fullmatch(r"[A-Za-z0-9_-]{43}", entry["token"])
+        worksheet = worksheet.replace(entry["token"], "")
     assert not re.search(r"Q-\d{3}|planted|defect|min_caught", worksheet)
 
     assert qualify(folder, "finish", "--answers", answers_for(folder, sheet)) == 0
