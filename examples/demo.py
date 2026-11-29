@@ -28,6 +28,7 @@ from reviewproof.simulator import (
     SimulatedReviewer,
     run_session,
 )
+from reviewproof.strictload import load_file
 
 DEMO = Path(__file__).parent / "deviation_triage"
 QUEUE = "deviation-triage"
@@ -38,6 +39,27 @@ DAYS = 5
 ITEMS_PER_DAY = 40
 MONDAY = datetime(2026, 3, 2, tzinfo=timezone.utc)
 REVIEWERS = {"r-101": (CAREFUL, 9), "r-102": (RUBBER_STAMP, 13)}  # ID: profile, start hour
+
+
+def deviation_numbers() -> list[str]:
+    """Numbers for a run's real proposals and the planted errors it makes: one format and
+    one mixed range, so that nothing about a number says which items are planted. The range
+    takes in the hand-written examples' numbers, so they do not stand out either. In your
+    own queue, your numbering system skips the numbers planted errors use: see the
+    authoring guide.
+    """
+    written = {
+        load_file(path)["payload"]["deviation_id"] for path in (DEMO / "planted").glob("*.yaml")
+    }
+    numbers = [f"DEV-2026-{number:04d}" for number in range(1, 10_000)]
+    free = [number for number in numbers if number not in written]
+    random.Random(0).shuffle(free)  # its own, so that the simulation draws what it did
+    return free
+
+
+NUMBERS = deviation_numbers()
+#: How many planted errors are made with the drafting helpers. They take the first numbers.
+MADE = 80
 
 
 def write_settings(folder: Path) -> Path:
@@ -53,7 +75,7 @@ def write_settings(folder: Path) -> Path:
 
 
 def synthetic_planted_errors(queue):
-    """The six hand-written examples, plus 80 made with the drafting helpers. A real queue
+    """The six hand-written examples, plus ``MADE`` made with the drafting helpers. A real queue
     needs planted errors written and checked by people: see the authoring guide.
     """
     yield from sorted((DEMO / "planted").glob("*.yaml"))
@@ -86,14 +108,14 @@ def synthetic_planted_errors(queue):
             )
             if defect_class:
                 draft["defect_class"] = defect_class
-            draft["payload"]["deviation_id"] = f"DEV-2026-{9000 + number:04d}"
+            draft["payload"]["deviation_id"] = NUMBERS[number - 1]
             yield draft
 
 
 def proposals(first: int, count: int):
     """Stand-ins for what an AI system would propose."""
     for number in range(first, first + count):
-        payload = {**ITEMS[number % len(ITEMS)], "deviation_id": f"DEV-2025-{number:04d}"}
+        payload = {**ITEMS[number % len(ITEMS)], "deviation_id": NUMBERS[MADE + number]}
         yield Item(payload=payload, target_id=f"QMS-{number:05d}")
 
 

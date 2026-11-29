@@ -147,6 +147,11 @@ something unexpected fails, only the kind of failure is shown.
 says, and writes a working file. **It may still hold real information,** and `rp plant import`
 refuses it.
 
+Among the replaced properties, one identifier gets one new value and different identifiers
+get different ones, so `start` refuses values that break this and may ask for `--set`. See
+[one identifier, one new value](guides/writing-planted-errors.md#one-identifier-one-new-value).
+`defect`, `check` and `finish` apply the same rules to the working file.
+
 Options: `--config`, `--profile` (the queue's handling profile), `--export` (a `.json` list of
 items), `--item` (which one, from 0), `--id`, `--author`, `--set NAME=VALUE` (a new value for a
 replaced property; repeat for several), `--shift-days` (needed if the item has a date to

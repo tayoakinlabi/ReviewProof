@@ -157,12 +157,13 @@ See [ADR-008](../docs/adr/0008-voiding-planted-errors.md).
 
 ### Drafting from real output
 
-See [ADR-009](../docs/adr/0009-planted-errors-from-real-output.md). **No requirement here says
+See [ADR-009](../docs/adr/0009-planted-errors-from-real-output.md) and
+[ADR-012](../docs/adr/0012-changes-from-the-third-use-case.md). **No requirement here says
 that a drafted item holds no real information.** The software cannot know that.
 
 | ID | The software shall |
 | --- | --- |
-| REQ-059 | Draft from an exported item only with a handling profile that lists every property of the item format, replace each identifier it lists wherever the search finds it in that item, and move all the item's listed dates by the same number of days. |
+| REQ-059 | Draft from an exported item only with a handling profile that lists every property of the item format, replace each identifier it lists wherever the search finds it in that item, giving one identifier one new value, and different identifiers different ones, and move all the item's listed dates by the same number of days. |
 | REQ-060 | Refuse to finish a draft while a value listed for replacement in any exported item, a blocked term, or an original listed date of the drafted item appears in any text that would be imported, in the spellings the [authoring guide](../docs/guides/writing-planted-errors.md#what-the-search-finds-and-what-it-misses) says the search covers. |
 | REQ-061 | Refuse to finish a draft that changes a replaced, shifted or kept property other than the defect field, that does not change the defect field, or that could not be imported. |
 | REQ-062 | Finish a draft only when each warning has been acknowledged for the exact text it concerns, and the draft names who confirmed that the original was correct and who checked the item for real data, neither of them its author. |
@@ -176,6 +177,14 @@ See [ADR-011](../docs/adr/0011-changes-from-the-second-use-case.md).
 | ID | The software shall |
 | --- | --- |
 | REQ-065 | Where an application asks to be told, hand over each ticket together with the reviewer named for its submission, and put neither the reviewer nor the key on the ticket. |
+
+### Who was shown planted items
+
+See [ADR-012](../docs/adr/0012-changes-from-the-third-use-case.md).
+
+| ID | The software shall |
+| --- | --- |
+| REQ-066 | In the report, say how many planted items were shown to someone other than the reviewer named when they were submitted, and how many could be checked. |
 
 ## Deployment duties
 

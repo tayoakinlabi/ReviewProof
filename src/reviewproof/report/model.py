@@ -111,6 +111,21 @@ class Programme:
 
 
 @dataclass(frozen=True)
+class Routing:
+    """Whether planted items reached the reviewer named for them (ADR-012). Each was
+    chosen as one that person had not met. It names nobody.
+    """
+
+    #: Planted items among these figures.
+    planted: int
+    #: Of those, how many had a reviewer named at submission, so could be checked.
+    checked: int
+    #: Of those checked, how many anyone else was shown. None when none could be checked,
+    #: which is not the same as none having been.
+    elsewhere: int | None
+
+
+@dataclass(frozen=True)
 class QueueReport:
     name: str
     task: str
@@ -121,6 +136,7 @@ class QueueReport:
     summary: Summary
     checks: tuple[Check, ...]
     programme: Programme
+    routing: Routing
     #: None unless individual results were asked for.
     reviewers: tuple[ReviewerResult, ...] | None
     voided: Voided | None = None
@@ -305,9 +321,18 @@ def _queue(
         summary=summary,
         checks=tuple(checks),
         programme=programme,
+        routing=_routing(records),
         reviewers=reviewers,
         voided=voided_summary(records, hides),
     )
+
+
+def _routing(records: Sequence[ItemRecord]) -> Routing:
+    planted = [r for r in records if r.planted]
+    # Voided ones count too: this is about where an item went, not about a score.
+    named = [r for r in planted if r.named_reviewer is not None]
+    elsewhere = sum(any(s.reviewer != r.named_reviewer for s in r.showings) for r in named)
+    return Routing(len(planted), len(named), elsewhere if named else None)
 
 
 def _reviewer(

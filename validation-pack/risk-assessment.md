@@ -55,8 +55,8 @@ function changes, and on what you decide from the results.
 
 | ID | What could go wrong | Effect | Controls in the software | Your controls | Proposed | Why | Your rating and reason |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| RISK-006 | Reviewers can tell which items are planted | Catch rate looks better than real oversight is | REQ-010, REQ-011, REQ-012, REQ-040, REQ-041, REQ-049, REQ-065 | DEP-003 to DEP-007 | High | False assurance about a control you rely on | **[FILL]** |
-| RISK-007 | Planted errors are unrealistic, too easy or not really defective | Misleading results; reviewers judged unfairly | REQ-001, REQ-003, REQ-004, REQ-005, REQ-027 | DEP-012 | High | The software cannot judge realism or correctness | **[FILL]** |
+| RISK-006 | Reviewers can tell which items are planted | Catch rate looks better than real oversight is | REQ-010, REQ-011, REQ-012, REQ-040, REQ-041, REQ-049, REQ-065, REQ-066 | DEP-003 to DEP-007 | High | False assurance about a control you rely on | **[FILL]** |
+| RISK-007 | Planted errors are unrealistic, too easy or not really defective | Misleading results; reviewers judged unfairly | REQ-001, REQ-003, REQ-004, REQ-005, REQ-027, REQ-059, REQ-061 | DEP-012 | High | The software cannot judge realism or correctness | **[FILL]** |
 | RISK-008 | Too few planted errors are released | Too little data to see a problem | REQ-006, REQ-007, REQ-008, REQ-039, REQ-053 | DEP-012, and review of shortfalls | Not high | Shortfalls are recorded and missing data is not shown as a pass | **[FILL]** |
 | RISK-009 | A figure, threshold or report is wrong | Quality decides on wrong information | REQ-035 to REQ-039 | DEP-015, DEP-018 | High, if decisions rest on the figures | A wrong figure could hide weak oversight | **[FILL]** |
 | RISK-010 | Chance in a small sample is read as a real difference | Wrong conclusion about a person or the control | REQ-036, REQ-039, REQ-040 | DEP-013, and a procedure for acting on results | Not high | Ranges and minimum samples are shown. Raise this if results alone decide actions | **[FILL]** |

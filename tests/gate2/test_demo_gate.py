@@ -5,16 +5,19 @@ the software works, not that the method does.
 
 import csv
 import importlib.util
+import re
 import time
 from contextlib import closing
 from pathlib import Path
 
 import pytest
 
+from reviewproof.config import load_config
 from reviewproof.metrics.measures import catch_rate, median_dwell_ms
 from reviewproof.metrics.projection import load
 from reviewproof.store import open_oversight_db, open_planted_db
 from reviewproof.store.eventlog import verify
+from reviewproof.strictload import load_file
 
 ROOT = Path(__file__).parents[2]
 
@@ -91,6 +94,29 @@ def test_no_planted_error_reached_the_executor(run):
     assert not any(r.executed for r in projection.records if r.planted)
     assert not projection.refusals
     assert sum(r.executed for r in projection.records) > 300
+
+
+def test_no_number_in_the_demo_says_which_items_are_planted():
+    queue = load_config(DEMO.DEMO / "reviewproof.yaml").queues[DEMO.QUEUE]
+    made, written = [], []
+    for source in DEMO.synthetic_planted_errors(queue):
+        if isinstance(source, Path):
+            written.append(load_file(source)["payload"]["deviation_id"])
+        else:
+            made.append(source["payload"]["deviation_id"])
+    count = DEMO.DAYS * len(DEMO.REVIEWERS) * DEMO.ITEMS_PER_DAY
+    real = [item.payload["deviation_id"] for item in DEMO.proposals(0, count)]
+    everything = made + written + real
+    assert len(made) == DEMO.MADE and len(written) == 6 and len(real) == count
+    assert all(re.fullmatch(r"DEV-2026-\d{4}", number) for number in everything)
+    assert len(set(everything)) == len(everything)
+    assert not set(written) & set(DEMO.NUMBERS)  # by rule, not by the luck of one shuffle
+    # Mixed: each kind's numbers run through the other's, and the hand-written ones lie inside.
+    assert min(real) < min(written) and max(written) < max(real)
+    assert min(real) < max(made) and min(made) < max(real)
+    in_order = ["planted" if n in set(made) else "real" for n in sorted(made + real)]
+    changes = sum(a != b for a, b in zip(in_order, in_order[1:], strict=False))
+    assert changes > DEMO.MADE  # not in a block of their own
 
 
 def test_the_demo_takes_well_under_fifteen_minutes(run):

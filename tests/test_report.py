@@ -6,6 +6,7 @@ import io
 import json
 import re
 import shutil
+import warnings
 from contextlib import closing
 from datetime import datetime, timezone
 from html.parser import HTMLParser
@@ -18,6 +19,7 @@ from helpers import triggers_removed
 from reviewproof.metrics import EvidenceError, load
 from reviewproof.metrics.checks import State
 from reviewproof.report import ReportError, build, html, tables
+from reviewproof.simulator import SimulatedClock
 from reviewproof.store import StoreError, open_oversight_db, open_planted_db
 from reviewproof.store.eventlog import Head
 
@@ -478,3 +480,139 @@ def test_a_named_reviewer_who_had_it_causes_one_too_and_the_page_says_so(make):
     assert programme.usable_planted == 1 and programme.pending == 0
     assert programme.shortfalls >= 1
     assert NOTE in page
+
+
+# ----------------------------------------------------------------- who was shown (ADR-012)
+
+FIGURE = "Planted items shown to someone other than the reviewer named for them: "
+ADVICE = "If you did not pass work on, check how tickets are routed."
+CANNOT_SHOW = "the log's commitment does not cover the reviewer's name"
+
+
+def routed(deployment, **arguments):
+    projection = load(deployment.db, deployment.planted_db)
+    report = build(projection, deployment.config, deployment.planted_db, **arguments)
+    return report.queues[0].routing, Text(html.render(report)).text
+
+
+@pytest.mark.req("REQ-066")
+def test_nothing_is_counted_when_the_named_reviewer_alone_is_shown_it(deployment, ov):
+    real, planted = submit_until_pair(ov, reviewer="r-named")
+    for ticket in (real, planted):
+        ov.shown(ticket.token, "r-named")
+        ov.shown(ticket.token, "r-named")
+        ov.decided(ticket.token, "r-named", "reject")
+    ov.shown(submit_until_pair(ov, start=10, reviewer="r-named")[0].token, "r-other")  # real
+    routing, page = routed(deployment)
+    assert (routing.elsewhere, routing.checked) == (0, routing.planted)
+    count = routing.planted
+    assert FIGURE + f"0 ({count} of {count} planted items could be checked)" in page
+    assert ADVICE not in page and CANNOT_SHOW in page
+    assert "r-named" not in page and "r-other" not in page
+
+
+@pytest.mark.req("REQ-066")
+def test_an_item_shown_to_someone_else_is_counted_once_decided_or_not(deployment, ov):
+    _, planted = submit_until_pair(ov, reviewer="r-named")
+    assert routed(deployment)[0].elsewhere == 0  # nobody has been shown it yet
+    ov.shown(planted.token, "r-second")
+    routing, page = routed(deployment)
+    assert routing.elsewhere == 1 and ADVICE in page
+    assert "Passing work to a colleague can be right, but each planted error was chosen" in page
+    ov.shown(planted.token, "r-third")  # a second other person: still one item
+    ov.shown(planted.token, "r-named")  # and the named one seeing it too does not undo it
+    assert routed(deployment)[0].elsewhere == 1
+    ov.decided(planted.token, "r-named", "reject")
+    routing, page = routed(deployment)
+    assert routing.elsewhere == 1
+    assert FIGURE + "1 (" in page
+    assert not any(name in page for name in ("r-named", "r-second", "r-third"))
+
+
+@pytest.mark.req("REQ-066")
+def test_with_no_named_reviewer_it_says_not_checked_and_never_zero(deployment, ov):
+    _, planted = submit_until_pair(ov)
+    ov.shown(planted.token, "r-1")
+    routing, page = routed(deployment)
+    assert routing.planted >= 1 and (routing.checked, routing.elsewhere) == (0, None)
+    assert FIGURE + "not checked: no reviewer was named" in page
+    assert FIGURE + "0" not in page and ADVICE not in page
+
+
+@pytest.mark.req("REQ-066")
+def test_when_only_some_had_a_named_reviewer_it_says_how_many_were_checked(deployment, ov):
+    _, first = submit_until_pair(ov)
+    ov.shown(first.token, "r-1")
+    ov.decided(first.token, "r-1", "reject")
+    _, second = submit_until_pair(ov, start=10, reviewer="r-named")
+    ov.shown(second.token, "r-1")
+    routing, page = routed(deployment)
+    assert (routing.checked, routing.elsewhere) == (1, 1) and routing.planted > 1
+    assert (
+        FIGURE + f"1 (1 of {routing.planted} planted items could be checked; no reviewer was "
+        "named for the others)" in page
+    )
+
+
+@pytest.mark.req("REQ-066")
+def test_a_voided_planted_error_is_still_counted(make):
+    deployment, ov = one_planted_error(make)
+    _, planted = submit_until_pair(ov, reviewer="r-named")
+    ov.shown(planted.token, "r-other")
+    ov.decided(planted.token, "r-other", "approve")
+    [(name,)] = [
+        tuple(row.values())
+        for row in deployment.query("SELECT planted_error_id FROM planted_errors", planted=True)
+    ]
+    voids = ov.voids()
+    voids.request(name, "qa-1", "not_defective", "It was correct after all.", "QA-1")
+    voids.confirm(name, "qa-lead")
+    projection = load(deployment.db, deployment.planted_db)
+    assert [r.voided for r in projection.records if r.planted] == ["not_defective"]
+    assert routed(deployment)[0].elsewhere == 1
+
+
+@pytest.mark.req("REQ-066")
+def test_the_figure_covers_the_report_period(make):
+    deployment = make()
+    clock = SimulatedClock(datetime(2026, 3, 2, 9, tzinfo=timezone.utc))
+    ov = deployment.open(clock=clock)
+    deployment.load_planted(ov)
+    _, early = submit_until_pair(ov, reviewer="r-named")
+    ov.shown(early.token, "r-other")
+    ov.decided(early.token, "r-other", "reject")
+    clock.advance(7 * 24 * 3600)
+    since = datetime(2026, 3, 5, tzinfo=timezone.utc)
+    routing, page = routed(deployment, since=since)
+    assert (routing.planted, routing.elsewhere) == (0, None)
+    _, late = submit_until_pair(ov, start=10, reviewer="r-named")
+    ov.shown(late.token, "r-named")
+    routing, _ = routed(deployment, since=since)
+    assert routing.elsewhere == 0 and routing.planted < routed(deployment)[0].planted
+    assert routed(deployment)[0].elsewhere == 1
+
+
+def test_nothing_at_submission_or_review_changes_when_someone_else_is_shown_it(deployment, ov):
+    """The figure is for QA afterwards. A refusal or signal at the time, caused only by
+    planted items, would show which items are planted.
+    """
+    real, planted = submit_until_pair(ov, reviewer="r-named")
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        for ticket in (real, planted):
+            assert ov.shown(ticket.token, "r-other") is None
+            assert ov.decided(ticket.token, "r-other", "approve") is None
+    # The log holds what it would for anyone, for the real item and the planted one alike.
+    mine = deployment.query(
+        "SELECT type FROM events WHERE reviewer_id = 'r-other' ORDER BY event_id"
+    )
+    assert [row["type"] for row in mine] == ["shown", "decided"] * 2
+    assert deployment.verify().ok
+
+
+def test_the_csv_table_does_not_carry_the_figure(golden):
+    report = make(golden)
+    assert [q.routing.elsewhere for q in report.queues] == [0] * len(report.queues)
+    metrics = {row["metric"] for row in rows(report)}
+    assert "programme_repeats" in metrics
+    assert not any("routing" in name or "elsewhere" in name for name in metrics)

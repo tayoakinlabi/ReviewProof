@@ -94,7 +94,8 @@ Follow the [writing guide](../docs/guides/writing-planted-errors.md). In particu
 3. **Never the public examples,** or lightly edited copies of them.
 4. **One defect,** findable from what the reviewer sees or is expected to check, with an answer
    two senior reviewers would agree on, and a real consequence if missed.
-5. **Looks real,** with identifiers that cannot match a real record, now or later.
+5. **Looks real,** with identifiers that cannot match a real record, now or later, and
+   nothing about them that sets it apart.
 
 **[FILL: where authors get the pattern of real output without copying real data, how defects
 are chosen (for example from your deviation or complaint history), and how identifiers are
@@ -121,7 +122,7 @@ taken out.**
 | Which outputs may be used: for example, how old, and none that someone who reviews on the queue worked on | **[FILL]** |
 | How an original is confirmed correct. **An approval alone is not enough:** approvals are what you are testing | **[FILL]** |
 | Who owns each handling profile and its list of blocked terms, and how changes are controlled | **[FILL]** |
-| The reserved ranges that new identifiers come from | **[FILL]** |
+| How new identifiers are kept from matching a real record without setting planted errors apart, and who can see which they are | **[FILL]** |
 | Where exports and working files are kept, who can read them, when they are destroyed, and how that is recorded | **[FILL]** |
 
 For each draft, in order:
@@ -153,7 +154,7 @@ Each approver checks the file independently, and records the result:
 | A careful reviewer could find it with what they have | |
 | The expected decision, and the defect field, are what our procedures require | |
 | It looks like a real item, and nothing marks it out | |
-| Its identifiers cannot match a real record | |
+| Its identifiers cannot match a real record, **and nothing about them sets it apart** | |
 | It holds no real data. For one marked `[from real output]`, you read the whole item and found no real information | |
 
 | | |
@@ -195,6 +196,7 @@ in the report, and run `rp plant list`:
 | Ready ones below the restock level | Shortage coming | Write and approve more |
 | "Held back", or `held back:` in the list | It no longer fits the item format | Retire it, and write a replacement |
 | Repeat sightings rising | Reviewers are meeting the same ones | Add and rotate |
+| "Planted items shown to someone other than the reviewer named for them" is above 0 | Passing work to a colleague can be right, but each planted error was chosen as one the **named** person had not met. It covers planted items only, and the log's commitment does not cover the reviewer's name | If you did not pass work on, check how tickets are routed. If it says "not checked", your application names no reviewer, so there is nothing to compare |
 
 **Alerts do not report shortages.** Someone has to read the report.
 

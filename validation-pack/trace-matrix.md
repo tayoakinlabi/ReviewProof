@@ -9,7 +9,7 @@ passed: for that, make a record from a test run, as the
 Nor does a tag show that the tests are enough for your use. The deployment duties have
 no tests here: they are yours to test.
 
-65 requirements, 290 tagged tests. A test may cover several requirements, and may run with several inputs.
+66 requirements, 304 tagged tests. A test may cover several requirements, and may run with several inputs.
 
 ## REQ-001
 
@@ -682,11 +682,19 @@ Never change a recorded qualification result because of a void. Count a pass onl
 
 ## REQ-059
 
-Draft from an exported item only with a handling profile that lists every property of the item format, replace each identifier it lists wherever the search finds it in that item, and move all the item's listed dates by the same number of days.
+Draft from an exported item only with a handling profile that lists every property of the item format, replace each identifier it lists wherever the search finds it in that item, giving one identifier one new value, and different identifiers different ones, and move all the item's listed dates by the same number of days.
 
 - [`tests/test_craft.py`](../tests/test_craft.py)
   - `test_a_property_missing_from_the_profile_stops_everything`
+  - `test_different_identifiers_may_not_get_one_value`
+  - `test_every_step_refuses_a_working_file_that_breaks_the_rules`
+  - `test_one_identifier_held_as_a_number_gets_one_value`
+  - `test_one_identifier_in_two_properties_gets_the_value_set_for_either`
+  - `test_one_identifier_is_made_once_by_a_pattern`
+  - `test_one_identifier_written_two_ways_needs_a_value_for_each_way`
   - `test_start_replaces_identifiers_and_shifts_dates_everywhere`
+  - `test_two_values_for_one_identifier_are_refused`
+  - `test_unrelated_new_values_for_one_identifier_inside_another_must_be_acknowledged`
 
 ## REQ-060
 
@@ -715,6 +723,7 @@ Finish a draft only when each warning has been acknowledged for the exact text i
   - `test_an_acknowledgment_stops_counting_when_the_text_changes`
   - `test_both_checks_need_someone_other_than_the_author`
   - `test_every_warning_must_be_acknowledged`
+  - `test_unrelated_new_values_for_one_identifier_inside_another_must_be_acknowledged`
 
 ## REQ-063
 
@@ -748,3 +757,15 @@ Where an application asks to be told, hand over each ticket together with the re
   - `test_without_a_reviewer_function_enqueue_for_is_told_none`
 - [`tests/test_adapters.py`](../tests/test_adapters.py)
   - `test_the_gate_decorator_can_say_who_each_ticket_is_for`
+
+## REQ-066
+
+In the report, say how many planted items were shown to someone other than the reviewer named when they were submitted, and how many could be checked.
+
+- [`tests/test_report.py`](../tests/test_report.py)
+  - `test_a_voided_planted_error_is_still_counted`
+  - `test_an_item_shown_to_someone_else_is_counted_once_decided_or_not`
+  - `test_nothing_is_counted_when_the_named_reviewer_alone_is_shown_it`
+  - `test_the_figure_covers_the_report_period`
+  - `test_when_only_some_had_a_named_reviewer_it_says_how_many_were_checked`
+  - `test_with_no_named_reviewer_it_says_not_checked_and_never_zero`

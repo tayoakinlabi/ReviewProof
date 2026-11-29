@@ -86,6 +86,9 @@ class ItemRecord:
     #: Why the planted error behind it was voided as faulty, if it was (ADR-008). A voided
     #: item counts as work done, and in no score.
     voided: str | None = None
+    #: For a planted item: the reviewer named when it was submitted, if one was
+    #: (ADR-012). From the restricted database; the log's commitment does not cover it.
+    named_reviewer: str | None = None
 
     @property
     def planted(self) -> bool:
@@ -172,17 +175,22 @@ def project(
         raise StoreError(f"cannot read the evidence: {error}") from error
 
 
-def _planted_items(planted: sqlite3.Connection) -> dict[str, tuple[str, DefectClass, str]]:
+_Planted = tuple[str, DefectClass, str, str | None]
+
+
+def _planted_items(planted: sqlite3.Connection) -> dict[str, _Planted]:
+    """item ID -> (planted error, defect class, defect field, named reviewer)."""
     rows = planted.execute(
-        "SELECT r.item_id, p.planted_error_id, p.defect_class, p.defect_field "
-        "FROM item_registry r JOIN planted_errors p ON p.planted_error_id = r.planted_error_id"
+        "SELECT r.item_id, p.planted_error_id, p.defect_class, p.defect_field, "
+        "r.assigned_reviewer FROM item_registry r "
+        "JOIN planted_errors p ON p.planted_error_id = r.planted_error_id"
     )
-    return {row[0]: (row[1], DefectClass(row[2]), row[3]) for row in rows}
+    return {row[0]: (row[1], DefectClass(row[2]), row[3], row[4]) for row in rows}
 
 
 def _fold(
     events: Iterable[dict],
-    planted: dict[str, tuple[str, DefectClass, str]],
+    planted: dict[str, _Planted],
     head: Head,
     voided: dict[str, str],
 ) -> Projection:
@@ -216,12 +224,13 @@ def _fold(
                 blocked_reasons=[],
             )
             if item_id in planted:
-                planted_error_id, defect_class, defect_field = planted[item_id]
+                planted_error_id, defect_class, defect_field, named = planted[item_id]
                 entry.update(
                     planted_error_id=planted_error_id,
                     defect_class=defect_class,
                     defect_field=defect_field,
                     voided=voided.get(planted_error_id),
+                    named_reviewer=named,
                 )
             items[item_id] = entry
         elif item_id in items:

@@ -28,7 +28,9 @@ ReviewProof cannot enforce most of these. Your application must.
    never run. Do not show reviewers a different message or status.
 7. **If you name a reviewer in `submit()`**, send every returned ticket to that person.
    Where `ReviewedTool` or `gate` submits for you, give `enqueue_for(ticket, reviewer)` instead
-   of `enqueue(ticket)`, and you are told who.
+   of `enqueue(ticket)`, and you are told who. **ReviewProof does not enforce this:**
+   `shown()` and `decided()` accept any reviewer. The report counts planted items that were
+   shown to someone other than the one named.
 8. **Keep reviewers away from both database files.** `planted.db` is the restricted one: give
    write access only to the application and QA administrators.
 

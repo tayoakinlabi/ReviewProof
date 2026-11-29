@@ -68,7 +68,8 @@ class Draft:
         self.config = load_config(folder / "reviewproof.yaml")
         self.profile_path = folder / "handling.yaml"
         self.profile_path.write_text(
-            yaml.safe_dump(profile or PROFILE, allow_unicode=True), encoding="utf-8"
+            yaml.safe_dump(profile or PROFILE, allow_unicode=True, sort_keys=False),
+            encoding="utf-8",
         )
         self.export_path = folder / "export.json"
         self.export_path.write_text(json.dumps(items or export_items()), encoding="utf-8")
@@ -398,7 +399,7 @@ def test_a_value_yaml_turned_into_a_date_is_refused_not_crashed_on(draft):
     working["payload"]["occurred_on"] = date(2027, 7, 17)
     report = draft.check(working)
     assert "payload 'occurred_on' does not fit the item format" in report.blocks
-    assert any("no explanation was reworded" in w.message for w in report.warnings)
+    assert any("these read as before" in w.message for w in report.warnings)
 
 
 # ----------------------------------------------------------------- what must be found
@@ -777,7 +778,16 @@ def test_copied_sentences_are_warned_about(draft):
     assert not any("classification_rationale" in message for message in messages)
 
 
-def test_an_unreworded_explanation_is_warned_about(draft):
+# ----------------------------------------------------------------- the explanation (ADR-012)
+
+REVIEWED = ("description", "classification_rationale", "root_cause", "immediate_actions")
+
+
+def explanations(draft, working):
+    return [m for m in warnings(draft, working) if m.startswith("the classification changed")]
+
+
+def reclassified(draft, *reworded):
     working = craft.add_defect(
         draft.config,
         draft.profile,
@@ -787,7 +797,58 @@ def test_an_unreworded_explanation_is_warned_about(draft):
         "classification",
         to="minor",
     )
-    assert "the classification changed and no explanation was reworded" in warnings(draft, working)
+    for name in reworded:
+        before = working["payload"][name]
+        working["payload"][name] = ["Reworded."] if isinstance(before, list) else "Reworded."
+    return working
+
+
+def read_as_before(*names):
+    listed = ", ".join(f"'{name}'" for name in names)
+    return (
+        f"the classification changed, and these read as before: {listed}. Check that none "
+        "argues for the old one"
+    )
+
+
+def test_an_unreworded_explanation_is_warned_about(draft):
+    # Release 0.2.0 warned here too.
+    assert explanations(draft, reclassified(draft)) == [read_as_before(*REVIEWED)]
+
+
+@pytest.mark.parametrize("edited", REVIEWED)
+def test_rewording_one_property_does_not_silence_it(draft, edited):
+    rest = [name for name in REVIEWED if name != edited]
+    assert explanations(draft, reclassified(draft, edited)) == [read_as_before(*rest)]
+
+
+def test_it_is_silent_once_every_other_free_text_property_was_changed(draft):
+    assert explanations(draft, reclassified(draft, *REVIEWED)) == []
+
+
+def test_other_kinds_of_defect_get_no_such_warning(draft):
+    working = reclassified(draft)
+    working["defect_class"] = "wrong_value"
+    assert explanations(draft, working) == []
+
+
+def test_it_is_given_when_the_classification_is_itself_free_text(tmp_path):
+    profile = copy.deepcopy(PROFILE)
+    profile["properties"]["classification"] = "review"
+    draft = Draft(tmp_path, profile)
+    assert explanations(draft, reclassified(draft)) == [read_as_before(*REVIEWED)]
+    assert explanations(draft, reclassified(draft, *REVIEWED)) == []
+
+
+@pytest.mark.parametrize("handling", ["keep", "review"])
+def test_with_no_other_free_text_it_is_always_given(tmp_path, handling):
+    profile = copy.deepcopy(PROFILE)
+    profile["properties"].update(dict.fromkeys(REVIEWED, "keep"), classification=handling)
+    draft = Draft(tmp_path, profile)
+    assert explanations(draft, reclassified(draft)) == [
+        "the classification changed, and the item has no other free text that was reworded. "
+        "Check that nothing argues for the old one"
+    ]
 
 
 @pytest.mark.req("REQ-062")
@@ -1143,3 +1204,388 @@ def test_the_guide_shows_the_example_profile():
     guide = (DEMO.parents[1] / "docs" / "guides" / "writing-planted-errors.md").read_text("utf-8")
     shown = guide.split("```yml")[1].split("```")[0]
     assert yaml.safe_load(shown) == load_file(DEMO / "handling.yaml")
+
+
+# ----------------------------------------------------------------- one identifier (ADR-012)
+
+#: Every one is invented. None may be repeated in a message.
+ORIGINALS = ("SHP-558801", "SHP-558802", "ORD-77412", "ORD-77412-03", "ZQ-4471", "ZQ4471")
+
+
+def linked(tmp_path, **properties):
+    """A draft of items that carry more identifiers. Each keyword is a property:
+    ``(the first item's value, how it is handled)``. The second item's values differ.
+    """
+    draft = Draft(tmp_path)
+    schema_path = tmp_path / "item.schema.json"
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    profile = copy.deepcopy(PROFILE)
+    items = export_items()
+    for position, (name, (value, how)) in enumerate(properties.items()):
+        number = type(value) is int
+        schema["properties"][name] = {"type": "integer" if number else "string"}
+        profile["properties"][name] = how
+        items[0][name] = value
+        items[1][name] = 900100 + position if number else f"OTHER-{position}-XQ"
+    schema_path.write_text(json.dumps(schema), encoding="utf-8")
+    draft.profile_path.write_text(yaml.safe_dump(profile, sort_keys=False), encoding="utf-8")
+    draft.export_path.write_text(json.dumps(items), encoding="utf-8")
+    return draft
+
+
+def values(draft, **given):
+    return draft.start(new_values={"lot_number": "LOT-C12345", **given})
+
+
+def refusal(draft, **given):
+    with pytest.raises(craft.CraftError) as refused:
+        values(draft, **given)
+    message = str(refused.value)
+    assert not any(craft.find(original, message) for original in ORIGINALS), message
+    return message
+
+
+def pattern(text):
+    return {"handling": "replace", "pattern": text}
+
+
+def mention(draft, text):
+    """Make the drafted item's free text say ``text``."""
+    items = json.loads(draft.export_path.read_text(encoding="utf-8"))
+    items[0]["root_cause"] = text
+    draft.export_path.write_text(json.dumps(items), encoding="utf-8")
+
+
+def pair(tmp_path, first, second, first_how="replace", second_how="replace"):
+    return linked(tmp_path, shipment=(first, first_how), pay_to=(second, second_how))
+
+
+@pytest.mark.req("REQ-059")
+@pytest.mark.parametrize("given", ["shipment", "pay_to"])
+def test_one_identifier_in_two_properties_gets_the_value_set_for_either(tmp_path, given):
+    draft = pair(tmp_path, "SHP-558801", "SHP-558801")
+    items = json.loads(draft.export_path.read_text(encoding="utf-8"))
+    items[0]["root_cause"] = "Shipment shp 558801 was booked twice."
+    draft.export_path.write_text(json.dumps(items), encoding="utf-8")
+    payload = values(draft, **{given: "SHP-200001"})["payload"]
+    assert payload["shipment"] == payload["pay_to"] == "SHP-200001"
+    assert payload["root_cause"] == "Shipment SHP-200001 was booked twice."
+
+
+@pytest.mark.req("REQ-059")
+def test_one_identifier_is_made_once_by_a_pattern(tmp_path, monkeypatch):
+    how = pattern("SHP-9{5 digits}")
+    draft = pair(tmp_path, "SHP-558801", "SHP-558801", how, how)
+    made = []
+    generate = craft._generate
+
+    def counted(text):
+        if text.startswith("SHP"):
+            made.append(text)
+        return generate(text)
+
+    monkeypatch.setattr(craft, "_generate", counted)
+    mention(draft, "Shipment shp 558801 was booked twice.")
+    payload = values(draft)["payload"]
+    assert payload["shipment"] == payload["pay_to"]
+    assert payload["root_cause"] == f"Shipment {payload['shipment']} was booked twice."
+    assert payload["shipment"].startswith("SHP-9") and len(made) == 1
+
+
+def test_a_pattern_on_only_one_of_them_serves_both(tmp_path):
+    draft = pair(tmp_path, "SHP-558801", "SHP-558801", "replace", pattern("SHP-9{5 digits}"))
+    payload = values(draft)["payload"]
+    assert payload["shipment"] == payload["pay_to"] != "SHP-558801"
+    assert payload["shipment"].startswith("SHP-9")
+
+
+def test_two_patterns_for_one_identifier_need_a_value_to_be_set(tmp_path):
+    draft = pair(
+        tmp_path, "SHP-558801", "SHP-558801", pattern("A-{4 digits}"), pattern("B-{4 digits}")
+    )
+    assert refusal(draft).startswith(
+        "'shipment' and 'pay_to' hold the same identifier but have different patterns"
+    )
+    assert values(draft, pay_to="C-1000")["payload"]["shipment"] == "C-1000"
+
+
+def test_one_identifier_without_a_pattern_asks_for_a_value(tmp_path):
+    draft = pair(tmp_path, "SHP-558801", "SHP-558801")
+    assert refusal(draft) == "give a new value for 'shipment' with --set shipment=VALUE"
+
+
+@pytest.mark.req("REQ-059")
+def test_two_values_for_one_identifier_are_refused(tmp_path):
+    draft = pair(tmp_path, "SHP-558801", "SHP-558801")
+    message = refusal(draft, shipment="SHP-200001", pay_to="SHP-200002")
+    assert "'shipment' and 'pay_to' hold the same identifier" in message
+    # Written another way is not the same value either.
+    assert "written the same way" in refusal(draft, shipment="SHP-200001", pay_to="shp-200001")
+    same = values(draft, shipment="SHP-200001", pay_to="SHP-200001")["payload"]
+    assert same["shipment"] == same["pay_to"] == "SHP-200001"
+
+
+@pytest.mark.req("REQ-059")
+@pytest.mark.parametrize("second", [558801, "558801"], ids=["numbers", "number and text"])
+def test_one_identifier_held_as_a_number_gets_one_value(tmp_path, second):
+    draft = pair(tmp_path, 558801, second)
+    mention(draft, "Shipment 558801 was booked twice.")
+    payload = values(draft, shipment="200001")["payload"]
+    assert payload["root_cause"] == "Shipment 200001 was booked twice."
+    assert payload["shipment"] == 200001
+    assert payload["pay_to"] == type(second)(200001)
+
+
+@pytest.mark.parametrize(
+    ("second", "given", "message"),
+    [
+        ("558801", {"pay_to": "SHP-1"}, "'shipment' does not fit the item format"),
+        ("558801", {"shipment": "200001", "pay_to": "200002"}, "hold the same identifier"),
+        # A number cannot carry the zero that the text would keep.
+        ("558801", {"pay_to": "0200001"}, "'shipment' does not fit the item format"),
+    ],
+)
+def test_the_one_value_must_fit_every_property(tmp_path, second, given, message):
+    assert message in refusal(pair(tmp_path, 558801, second), **given)
+
+
+def test_a_pattern_for_text_and_a_number_must_make_both(tmp_path):
+    draft = pair(tmp_path, 558801, "558801", "replace", pattern("SHP-{4 digits}"))
+    assert "made no usable value: it does not fit" in refusal(draft)
+    draft = pair(tmp_path, 558801, "558801", "replace", pattern("9{5 digits}"))
+    payload = values(draft)["payload"]
+    assert str(payload["shipment"]) == payload["pay_to"]
+
+
+@pytest.mark.req("REQ-059")
+@pytest.mark.parametrize("second", ["SHP-200001", "shp 200001"])
+def test_different_identifiers_may_not_get_one_value(tmp_path, second):
+    draft = pair(tmp_path, "SHP-558801", "SHP-558802")
+    message = refusal(draft, shipment="SHP-200001", pay_to=second)
+    assert message == (
+        "'shipment' and 'pay_to' hold different identifiers, so their new values must differ"
+    )
+
+
+def test_a_pattern_keeps_clear_of_another_identifiers_value(tmp_path, monkeypatch):
+    # The pattern's property comes first: the value set for the later one still counts.
+    draft = pair(tmp_path, "SHP-558801", "SHP-558802", pattern("SHP-{6 digits}"), "replace")
+    generate = craft._generate
+    drawn = iter(["SHP-200001", "SHP-200001", "SHP-200002"])
+    monkeypatch.setattr(
+        craft, "_generate", lambda p: next(drawn) if p.startswith("SHP") else generate(p)
+    )
+    payload = values(draft, pay_to="SHP-200001")["payload"]
+    assert (payload["shipment"], payload["pay_to"]) == ("SHP-200002", "SHP-200001")
+
+
+def test_two_patterns_keep_clear_of_each_other(tmp_path, monkeypatch):
+    how = pattern("SHP-{6 digits}")
+    draft = pair(tmp_path, "SHP-558801", "SHP-558802", how, how)
+    generate = craft._generate
+    drawn = iter(["SHP-200001", "SHP-200001", "SHP-200002"])
+    monkeypatch.setattr(
+        craft, "_generate", lambda p: next(drawn) if p.startswith("SHP") else generate(p)
+    )
+    payload = values(draft)["payload"]
+    assert (payload["shipment"], payload["pay_to"]) == ("SHP-200001", "SHP-200002")
+
+
+def test_a_pattern_that_can_only_make_a_taken_value_is_refused(tmp_path, monkeypatch):
+    draft = pair(tmp_path, "SHP-558801", "SHP-558802", "replace", pattern("SHP-{6 digits}"))
+    generate = craft._generate
+    monkeypatch.setattr(
+        craft, "_generate", lambda p: "SHP-200001" if p.startswith("SHP") else generate(p)
+    )
+    assert refusal(draft, shipment="SHP-200001") == (
+        "the pattern for 'pay_to' made no usable value: it matches the new value for "
+        "'shipment', a different identifier"
+    )
+
+
+@pytest.mark.req("REQ-059")
+def test_one_identifier_written_two_ways_needs_a_value_for_each_way(tmp_path):
+    how = pattern("ZR-{4 digits}")
+    draft = pair(tmp_path, "ZQ-4471", "ZQ4471", how, how)
+    asks = "'shipment' and 'pay_to' hold one identifier written differently: give a new value"
+    for given in ({}, {"shipment": "ZR-1000"}, {"pay_to": "ZR1000"}):
+        assert refusal(draft, **given).startswith(asks)
+    assert "must match apart from how they are written" in refusal(
+        draft, shipment="ZR-1000", pay_to="ZR1001"
+    )
+    items = json.loads(draft.export_path.read_text(encoding="utf-8"))
+    items[0]["root_cause"] = "Both zq 4471 and ZQ4471 appear."
+    draft.export_path.write_text(json.dumps(items), encoding="utf-8")
+    payload = values(draft, shipment="ZR-1000", pay_to="ZR1000")["payload"]
+    assert (payload["shipment"], payload["pay_to"]) == ("ZR-1000", "ZR1000")
+    # Text that mentions it gets one of the two spellings, wherever it was mentioned.
+    assert payload["root_cause"] in (
+        "Both ZR-1000 and ZR-1000 appear.",
+        "Both ZR1000 and ZR1000 appear.",
+    )
+
+
+def test_a_third_property_with_one_spelling_shares_its_value(tmp_path):
+    draft = linked(
+        tmp_path,
+        shipment=("ZQ-4471", "replace"),
+        pay_to=("ZQ4471", "replace"),
+        book=("ZQ-4471", "replace"),
+    )
+    assert "'shipment', 'book' and 'pay_to' hold one identifier" in refusal(draft)
+    payload = values(draft, book="ZR-1000", pay_to="ZR1000")["payload"]
+    assert payload["shipment"] == payload["book"] == "ZR-1000"
+
+
+def test_short_values_the_search_tells_apart_are_different_identifiers(tmp_path):
+    # Fewer than four characters: "A-1" and "A1" are not the same to the search.
+    draft = pair(tmp_path, "A-1", "A1")
+    payload = values(draft, shipment="B-7", pay_to="C-9")["payload"]
+    assert (payload["shipment"], payload["pay_to"]) == ("B-7", "C-9")
+    assert not craft._same_value("A-1", "A1") and craft._same_value("a-1", "A-1")
+
+
+@pytest.mark.parametrize("empty", ["", "-"])
+def test_a_value_with_nothing_in_it_identifies_nothing(tmp_path, empty):
+    draft = pair(tmp_path, empty, empty)
+    payload = values(draft, shipment="NONE-A", pay_to="NONE-B")["payload"]
+    assert (payload["shipment"], payload["pay_to"]) == ("NONE-A", "NONE-B")
+    payload = values(draft, shipment="NONE-A", pay_to="NONE-A")["payload"]
+    assert payload["shipment"] == payload["pay_to"] == "NONE-A"
+
+
+def order_and_line(tmp_path):
+    return linked(tmp_path, order=("ORD-77412", "replace"), line=("ORD-77412-03", "replace"))
+
+
+def unrelated(draft, working):
+    return [w for w in draft.check(working).warnings if "is inside the original" in w.message]
+
+
+def with_defect(draft, working):
+    return craft.add_defect(
+        draft.config,
+        draft.profile,
+        draft.export,
+        working,
+        "classification-flip",
+        "classification",
+        to="minor",
+    )
+
+
+@pytest.mark.req("REQ-059")
+@pytest.mark.req("REQ-062")
+def test_unrelated_new_values_for_one_identifier_inside_another_must_be_acknowledged(tmp_path):
+    draft = order_and_line(tmp_path)
+    working = with_defect(draft, values(draft, order="ORD-20001", line="ORD-30001-03"))
+    assert draft.check(working).blocks == ()  # a warning: it may be chance
+    [warning] = unrelated(draft, working)
+    assert warning.message == (
+        "the original of 'order' is inside the original of 'line', but their new values are "
+        "not. If one depends on the other, set both"
+    )
+    others = [w.code for w in draft.check(working).warnings if w != warning]
+    with pytest.raises(craft.CraftError, match="acknowledge it"):
+        draft.finish(working, acknowledged=others)
+    assert draft.finish(working, acknowledged=[*others, warning.code])
+
+
+def test_no_warning_when_the_new_values_keep_the_relation(tmp_path):
+    draft = order_and_line(tmp_path)
+    working = with_defect(draft, values(draft, order="ORD-20001", line="ORD-20001-07"))
+    assert unrelated(draft, working) == []
+
+
+@pytest.mark.parametrize(
+    "changed",
+    [{"order": "ORD-20002", "line": "ORD-30001-03"}, {"order": "ORD-20001", "line": "ORD-9-03"}],
+)
+def test_the_code_covers_both_new_values(tmp_path, changed):
+    draft = order_and_line(tmp_path)
+    first = with_defect(draft, values(draft, order="ORD-20001", line="ORD-30001-03"))
+    second = with_defect(draft, values(draft, **changed))
+    assert unrelated(draft, first)[0].code != unrelated(draft, second)[0].code
+
+
+def test_the_code_is_not_made_from_an_original(tmp_path):
+    # A code made from a short original could be guessed back to it.
+    codes = set()
+    for number, (order, line) in enumerate(
+        [("ORD-77412", "ORD-77412-03"), ("ORD-66123", "ORD-66123-09")]
+    ):
+        (tmp_path / str(number)).mkdir()
+        draft = linked(tmp_path / str(number), order=(order, "replace"), line=(line, "replace"))
+        working = with_defect(draft, values(draft, order="ORD-20001", line="ORD-30001-03"))
+        codes.add(unrelated(draft, working)[0].code)
+    assert len(codes) == 1
+
+
+@pytest.mark.parametrize(
+    ("first", "second"),
+    [("12", "ORD-123"), ("SHP-558801", "SHP-558802"), ("ZQ-4471", "ZQ-4471")],
+    ids=["short, not a whole word", "neither inside", "identical"],
+)
+def test_no_warning_where_neither_original_is_inside_the_other(tmp_path, first, second):
+    draft = pair(tmp_path, first, second)
+    given = {"shipment": "NEW-10"}
+    if first != second:
+        given["pay_to"] = "NEW-20"
+    assert unrelated(draft, with_defect(draft, values(draft, **given))) == []
+
+
+#: What release 0.2.0 would have written: (originals, its new values, what is said now).
+FROM_0_2_0 = {
+    "one identifier, two values": (
+        ("SHP-558801", "SHP-558801"),
+        ("SHP-200001", "SHP-200002"),
+        "hold the same identifier",
+    ),
+    "two identifiers, one value": (
+        ("SHP-558801", "SHP-558802"),
+        ("SHP-200001", "SHP-200001"),
+        "hold different identifiers",
+    ),
+    "two spellings, two values": (
+        ("ZQ-4471", "ZQ4471"),
+        ("ZR-1000", "ZR1001"),
+        "written differently",
+    ),
+}
+
+
+@pytest.mark.req("REQ-059")
+@pytest.mark.parametrize("case", FROM_0_2_0)
+@pytest.mark.parametrize("step", ["check", "defect", "finish"])
+def test_every_step_refuses_a_working_file_that_breaks_the_rules(tmp_path, case, step):
+    originals, written, message = FROM_0_2_0[case]
+    draft = pair(tmp_path, *originals)
+    allowed = ("NEW-A-1", "NEW-A-1") if originals[0] == originals[1] else ("NEW-A-1", "NEW-B-2")
+    if case == "two spellings, two values":
+        allowed = ("ZR-1000", "ZR1000")
+    working = values(draft, shipment=allowed[0], pay_to=allowed[1])
+    if step != "defect":
+        working = with_defect(draft, working)
+    # Edit the file to what 0.2.0 wrote: it never compared one new value with another.
+    working["new_values"].update(shipment=written[0], pay_to=written[1])
+    working["payload"].update(shipment=written[0], pay_to=written[1])
+    act = {
+        "check": lambda: draft.check(working),
+        "defect": lambda: with_defect(draft, working),
+        "finish": lambda: draft.finish(working, acknowledged=[]),
+    }[step]
+    with pytest.raises(craft.CraftError) as refused:
+        act()
+    said = str(refused.value)
+    assert said.startswith("the working file's new values are refused: ") and message in said
+    assert said.endswith("Make the draft again with rp craft start.")
+    assert not any(craft.find(original, said) for original in ORIGINALS)
+
+
+def test_the_start_command_refuses_and_writes_nothing(tmp_path, capsys):
+    commands = Commands(pair(tmp_path, "SHP-558801", "SHP-558802"))
+    sets = ["--set", "shipment=SHP-200001", "--set", "pay_to=SHP-200001"]
+    assert commands.start(extra=sets) == 2
+    said = capsys.readouterr().err
+    assert "hold different identifiers" in said and "558801" not in said
+    assert not (tmp_path / "work.yaml").exists()

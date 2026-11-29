@@ -1,4 +1,4 @@
-"""Drafting planted errors from real agent output (ADR-009).
+"""Drafting planted errors from real agent output (ADR-009, ADR-012).
 
 The organisation exports items from its own systems. These functions turn one of them into a
 planted-error file: identifiers replaced, dates shifted, one defect added by a person, and
@@ -22,7 +22,7 @@ import re
 import secrets
 import string
 import unicodedata
-from collections.abc import Iterable, Iterator, Mapping
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from enum import Enum
@@ -419,6 +419,59 @@ def _generate(pattern: str) -> str:
     return _PLACEHOLDER.sub(digits_or_letters, pattern)
 
 
+def _same_value(first: str, second: str) -> bool:
+    """Whether the search treats two values as one."""
+    folded = _fold(first)[0]
+    if folded != _fold(second)[0]:
+        return False
+    if len(folded) >= SHORT:
+        return True
+    kept = [_fold(value, keep_separators=True)[0].strip() for value in (first, second)]
+    return kept[0] == kept[1]
+
+
+def _carried(value: Any, original: Any) -> Any:
+    """A value given as text, as a number where the original is one."""
+    if type(original) is int and isinstance(value, str) and value.isdecimal():
+        return int(value)
+    return value
+
+
+def _holding_one_value(item: Mapping[str, Any], names: Iterable[str]) -> list[list[str]]:
+    """``names`` in groups whose originals are identical. A value with nothing the search can
+    find, such as an empty one, identifies nothing, so it stands alone.
+    """
+    groups: dict[tuple[str, ...], list[str]] = {}
+    for name in names:
+        original = str(item[name])
+        key = (original,) if _fold(original)[0] else (original, name)
+        groups.setdefault(key, []).append(name)
+    return list(groups.values())
+
+
+def _listed(names: Sequence[str]) -> str:
+    *others, last = [f"'{name}'" for name in names]
+    return f"{', '.join(others)} and {last}" if others else last
+
+
+def _usable(
+    export: Export,
+    profile: Profile,
+    schema: ItemSchema,
+    name: str,
+    text: str,
+    original: Any,
+) -> tuple[Any, str | None]:
+    """``text`` as the value of ``name``, and why it cannot be that, or None. Where several
+    properties get one value, a number must be written exactly as the text is.
+    """
+    value = _carried(text, original)
+    problem = _check_new_value(export, profile, schema, name, value)
+    if problem is None and str(value) != text:
+        problem = "does not fit the item format"
+    return value, problem
+
+
 def _new_values(
     export: Export,
     profile: Profile,
@@ -426,6 +479,10 @@ def _new_values(
     item: Mapping[str, Any],
     given: Mapping[str, Any],
 ) -> dict[str, Any]:
+    """A new value for each replaced property of ``item``. **One identifier gets one new value,
+    and different identifiers get different ones** (ADR-012): otherwise the draft would hold a
+    defect that nobody added.
+    """
     needed = [n for n, how in profile.handling.items() if how is Handling.REPLACE and n in item]
     if set(given) - set(needed):
         raise CraftError(
@@ -434,24 +491,98 @@ def _new_values(
     chosen = {}
     for name in needed:
         if name in given:
-            value = given[name]
-            if type(item[name]) is int and isinstance(value, str) and value.isdigit():
-                value = int(value)
+            value = _carried(given[name], item[name])
             problem = _check_new_value(export, profile, schema, name, value)
             if problem:
                 raise CraftError(f"the new value for '{name}' {problem}")
-        elif name in profile.patterns and type(item[name]) is str:
-            for _ in range(200):
-                value = _generate(profile.patterns[name])
-                problem = _check_new_value(export, profile, schema, name, value)
-                if problem is None:
-                    break
-            else:
-                raise CraftError(f"the pattern for '{name}' made no usable value: it {problem}")
+            chosen[name] = value
+
+    groups = _holding_one_value(item, needed)
+    #: Groups whose originals identify something, by their first property.
+    identifiers = {g[0]: str(item[g[0]]) for g in groups if _fold(str(item[g[0]]))[0]}
+    unmade = []
+    for names in groups:
+        set_names = [n for n in names if n in chosen]
+        if set_names:
+            source = set_names[0]
+            if len({str(chosen[n]) for n in set_names}) > 1:
+                raise CraftError(
+                    f"{_listed(set_names)} hold the same identifier, so they get one new value, "
+                    "written the same way: set one of them, or give each the same value"
+                )
+            for name in names:
+                if name in chosen:
+                    continue
+                text = str(chosen[source])
+                value, problem = _usable(export, profile, schema, name, text, item[name])
+                if problem:
+                    raise CraftError(
+                        f"the new value for '{name}' {problem}: it holds the same identifier as "
+                        f"'{source}', so it gets the same value"
+                    )
+                chosen[name] = value
+            continue
+        # The other ways this identifier is written in the item.
+        written = [
+            other
+            for other in identifiers
+            if names[0] in identifiers and _same_value(identifiers[names[0]], identifiers[other])
+        ]
+        if len(written) > 1:
+            every = [n for g in groups if g[0] in written for n in g]
+            raise CraftError(
+                f"{_listed(every)} hold one identifier written differently: give a new value "
+                "for each way it is written, with --set NAME=VALUE"
+            )
+        patterns = {
+            profile.patterns[n] for n in names if n in profile.patterns and type(item[n]) is str
+        }
+        if not patterns:
+            raise CraftError(f"give a new value for '{names[0]}' with --set {names[0]}=VALUE")
+        if len(patterns) > 1:
+            raise CraftError(
+                f"{_listed(names)} hold the same identifier but have different patterns: give "
+                f"the new value with --set {names[0]}=VALUE"
+            )
+        unmade.append((names, patterns.pop()))
+
+    made = [name for name in identifiers if name in chosen]
+    for position, first in enumerate(made):
+        for second in made[position + 1 :]:
+            one = _same_value(identifiers[first], identifiers[second])
+            alike = _same_value(str(chosen[first]), str(chosen[second]))
+            if one and not alike:
+                raise CraftError(
+                    f"{_listed([first, second])} hold one identifier written differently, so "
+                    "their new values must match apart from how they are written"
+                )
+            if alike and not one:
+                raise CraftError(
+                    f"{_listed([first, second])} hold different identifiers, so their new "
+                    "values must differ"
+                )
+
+    # After every value that was given, so that a pattern keeps clear of them.
+    for names, pattern in unmade:
+        for _ in range(200):
+            text = _generate(pattern)
+            values, problem = {}, None
+            for name in names:
+                values[name], refused = _usable(export, profile, schema, name, text, item[name])
+                problem = problem or refused
+            if problem is None and names[0] in identifiers:
+                # An identifier made by a pattern is written one way only, so any other one
+                # with the same new value is a different identifier.
+                for other in identifiers:
+                    if other in chosen and _same_value(text, str(chosen[other])):
+                        problem = f"matches the new value for '{other}', a different identifier"
+                        break
+            if problem is None:
+                break
         else:
-            raise CraftError(f"give a new value for '{name}' with --set {name}=VALUE")
-        chosen[name] = value
-    return chosen
+            raise CraftError(f"the pattern for '{names[0]}' made no usable value: it {problem}")
+        chosen.update(values)
+    return {name: chosen[name] for name in needed}
 
 
 def _shifted(profile: Profile, item: Mapping[str, Any], days: Any) -> dict[str, str]:
@@ -558,7 +689,13 @@ def _rebuild(
     replaced = {n for n, how in profile.handling.items() if how is Handling.REPLACE and n in item}
     if not isinstance(working["new_values"], dict) or set(working["new_values"]) != replaced:
         raise CraftError("new_values must hold exactly the replaced properties of this item")
-    chosen = _new_values(export, profile, schema, item, working["new_values"])
+    try:
+        chosen = _new_values(export, profile, schema, item, working["new_values"])
+    except CraftError as error:
+        raise CraftError(
+            f"the working file's new values are refused: {error}. Make the draft again with "
+            "rp craft start."
+        ) from None
     moved = _shifted(profile, item, working["shift_days"])
     base = _base(profile, item, chosen, moved)
     return schema, item, base, [str(v) for v in chosen.values()], list(moved.values())
@@ -790,18 +927,62 @@ def _warnings(
                     f"{copied} sentence(s) copied unchanged from the original in {where}",
                 )
             )
-    if final.get("defect_class") == DefectClass.WRONG_CLASSIFICATION.value and all(
-        _same(final["payload"], base, n) for n in reviewed
-    ):
-        found.append(
-            _finding(
-                "explanation",
-                "payload",
-                final["payload"],
-                "the classification changed and no explanation was reworded",
-            )
-        )
+    found += _unrelated(profile, original, base)
+    if final.get("defect_class") == DefectClass.WRONG_CLASSIFICATION.value:
+        message = _unchanged_explanation(reviewed, base, final)
+        if message:
+            found.append(_finding("explanation", "payload", final["payload"], message))
     return found
+
+
+def _unrelated(
+    profile: Profile, original: Mapping[str, Any], base: Mapping[str, Any]
+) -> list[Finding]:
+    """One identifier inside another, such as an order inside its line, whose new values are
+    not related in that way. A warning, because a short value can be inside a longer one by
+    chance. Its code covers both new values, and never an original: a code made from a short
+    original could be guessed back to it.
+    """
+    replaced = [n for n, how in profile.handling.items() if how is Handling.REPLACE and n in base]
+    found = []
+    for inner in replaced:
+        for outer in replaced:
+            part, whole = str(original[inner]), str(original[outer])
+            if _same_value(part, whole) or not find(part, whole):
+                continue
+            new = [str(base[inner]), str(base[outer])]
+            if not find(new[0], new[1]):
+                message = (
+                    f"the original of '{inner}' is inside the original of '{outer}', but their "
+                    "new values are not. If one depends on the other, set both"
+                )
+                found.append(_finding("inside", f"{inner}/{outer}", new, message))
+    return found
+
+
+def _unchanged_explanation(
+    reviewed: Iterable[str], base: Mapping[str, Any], final: Mapping[str, Any]
+) -> str | None:
+    """What to say when text may still argue for the old classification. Nothing is said only
+    when there is free text besides the defect field and every piece of it was changed.
+    """
+    others = [
+        name
+        for name in reviewed
+        if name != final.get("defect_field") and (name in base or name in final["payload"])
+    ]
+    if not others:
+        return (
+            "the classification changed, and the item has no other free text that was "
+            "reworded. Check that nothing argues for the old one"
+        )
+    unchanged = [name for name in others if _same(final["payload"], base, name)]
+    if not unchanged:
+        return None
+    return (
+        "the classification changed, and these read as before: "
+        f"{', '.join(repr(name) for name in unchanged)}. Check that none argues for the old one"
+    )
 
 
 def _finding(kind: str, where: str, value: Any, message: str) -> Finding:

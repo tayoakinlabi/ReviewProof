@@ -4,7 +4,7 @@
 # Every property of the item format is listed: replace, shift_date, keep or review.
 queue: deviation-triage
 properties:
-  deviation_id: {handling: replace, pattern: "DEV-2027-{4 digits}"}
+  deviation_id: {handling: replace, pattern: "DEV-2026-{4 digits}"}
   occurred_on: shift_date
   product: keep              # in your own data, a product name may be confidential
   lot_number: replace        # no pattern: each product has its own lot series (README rule 2),

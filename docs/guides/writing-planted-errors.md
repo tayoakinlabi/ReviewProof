@@ -50,12 +50,17 @@ harder. Omissions are often the hardest to see, so do not leave them out.
   the wrong class as convincingly as your AI would. A rationale that still argues for the right
   class is a clue real proposals would not give. Check other fields that follow from the one you
   changed.
-- **Use identifiers that look normal but are not taken.** A record number, lot or subject ID must
-  fit your usual format and must **not** match a real one, now or later. ReviewProof cannot check
-  this. Agree with whoever runs your numbering how to avoid collisions, without creating a GxP
-  record for a planted item.
+- **A new identifier must match no real record, now or later, and nothing a reviewer can see
+  may set it apart.** A prefix, year or block of numbers used only for planted errors does the
+  first and fails the second: whoever learns it can pick out every one. Where you can, use your
+  normal format and range, and have your numbering system skip those particular numbers.
+  **Whoever can see the list of them can tell which items are planted,** so protect it like
+  `planted.db`. If your system cannot skip numbers, decide with whoever runs it what else
+  prevents a match, and record what a reviewer could notice. Do not create a GxP record for a
+  planted item. ReviewProof cannot check either thing.
 - **Keep dates believable.** An item dated months before the rest of the queue stands out. Planted
-  errors with dates go stale, so replace them regularly.
+  errors with dates go stale, so replace them regularly. If the day of the week matters in your
+  work, move dates by a multiple of 7.
 - **Do not reuse what reviewers have seen.** A near-copy of last week's deviation invites
   comparison.
 - **Do not worry about field order.** ReviewProof puts the fields of every item, real or
@@ -260,6 +265,27 @@ data, and records who checked it. A person still chooses the defect.
 > force after use breaks verification. It is also shown to reviewers and held in backups. So a
 > person must read the whole item before it is imported.
 
+> **If you use release 0.2.0, the version on PyPI: `rp craft` can add a defect that nobody
+> added.** It gives each property handled as `replace` its own new value without comparing the
+> originals, and nothing warns you. Two properties that hold one identifier can get different
+> values. Two different identifiers can get the same one. An identifier inside another, such as
+> an order inside its line, or one written two ways, can get unrelated values. A planted error
+> with two defects distorts what you measure. The fix is in the source, which the rest of this
+> guide describes, and will be in release 0.3.0.
+>
+> **With 0.2.0, give every replaced property its value with `--set`,** even one that has a
+> pattern. Make the new values relate as the originals do: the same value for the same
+> identifier, different values for different ones, one inside the other where an original is,
+> and for an identifier written two ways, matching values written those two ways. 0.2.0 does
+> not check any of this, so compare the originals yourself, then read the identifiers in the
+> finished file against each other and against its text.
+>
+> **Check the planted errors you have already drafted:** every one that `rp plant list` marks
+> `[from real output]`, if its handling profile replaces two or more properties. Values that
+> should agree, or differ, must still do so, in the text too. Retire a faulty one and draft it
+> again under a new ID. If it was used, [void it](../cli.md#rp-plant-void) as
+> `more_than_one_defect`. Release 0.2.0 cannot find them for you.
+
 ### Before you start
 
 - **Permission.** Your organisation must have decided that real output may be used this way, and
@@ -288,7 +314,7 @@ or nothing is made. The [demo's profile](../../examples/deviation_triage/handlin
 ```yml
 queue: deviation-triage
 properties:
-  deviation_id: {handling: replace, pattern: "DEV-2027-{4 digits}"}
+  deviation_id: {handling: replace, pattern: "DEV-2026-{4 digits}"}
   occurred_on: shift_date
   product: keep
   lot_number: replace
@@ -314,9 +340,46 @@ blocked_terms:
 `blocked_terms` lists what must never appear: names of people, sites, suppliers, customers,
 products or anything else. **The tool cannot guess them.** If there are none, write `[]`.
 
-Use patterns and new values from a range your numbering will never issue. ReviewProof cannot
-check that. Choose a value that fits your rules: a lot number from another product's series,
-say, would be a second defect.
+**A new identifier must match no real record, now or later, and nothing a reviewer can see may
+set it apart:** see [how to manage that](#making-it-look-real). ReviewProof cannot check
+either. The demo's pattern uses the same format as its items for that reason. Choose a value
+that also fits your rules: a lot number from another product's series, say, would be a second
+defect.
+
+#### One identifier, one new value
+
+One item may hold an identifier in several properties, such as the shipment an invoice
+concerns and the shipment to be paid. If their new values did not agree, the draft would have
+a defect that nobody added. So, among the `replace` properties of the item you draft:
+
+- **Identical originals get one new value.** Give it with `--set` for any one of them, or let
+  a pattern make it once. Different values for them are refused, and so is guessing between
+  two different patterns. The value must fit each of the properties, as text or a number.
+- **One identifier written two ways,** such as with and without a hyphen, needs a `--set`
+  value for each way, and the new values must differ only in how they are written, as the
+  originals do. The tool cannot know how to write one in the other's way. Text that mentions it
+  gets one of the spellings.
+- **Different identifiers must get different new values.** A pattern tries again.
+- **Where one original is inside another,** such as an order inside its line, and the new
+  values are not, you get a warning. If one depends on the other, set both.
+
+"The same" means what [the search](#what-the-search-finds-and-what-it-misses) treats as the
+same. `check`, `defect` and `finish` apply the same rules, so a working file that breaks them
+is refused: make the draft again with `start`. **The tool compares only `replace` properties.**
+It cannot tell that two values depend on each other if neither is inside the other, such as a
+number and its check digit, or a lot number and its product's series, and it does not compare
+a new value with an identifier that appears only in free text.
+
+#### Defects that carry other properties with them
+
+**A realistic wrong decision can change several properties,** such as a decision and the
+amount that follows from it. The planted error still has one defect field. `keep` refuses any
+other change, so a property that may need to follow a defect must be `review`. **That gives
+up the protection for it in every draft on the queue.** `rp craft check` prints "Differs from
+the original in:". For each name there besides the defect field, you must be able to say how
+it follows from the defect, or why the text needed rewording. Anything else is a second
+defect. If a reviewer could put the item right only by editing several properties, expect
+`reject`.
 
 ### The steps
 
@@ -343,12 +406,23 @@ rp craft finish --profile handling.yaml --export export.json --work work-2.yaml 
    | --- | --- |
    | A `replace` value from any exported item | Text that looks like an email address, telephone number, date or long number |
    | A blocked term | Sentences copied unchanged from the original |
-   | An original date from a `shift_date` property of this item | A changed classification whose explanation was not reworded |
-   | A change to a `replace`, `shift_date` or `keep` property other than the defect | |
+   | An original date from a `shift_date` property of this item | A changed classification, unless the item has other free text and all of it was changed |
+   | A change to a `replace`, `shift_date` or `keep` property other than the defect | One original inside another whose new values are not |
    | No change in the defect field, or anything import would refuse | |
+   | New values that break [one identifier, one new value](#one-identifier-one-new-value): refused outright | |
 
    The search covers the whole item, `correct_value`, `notes`, the ID and the author. The
-   warnings cover `review` properties, the defect field, `correct_value` and `notes`.
+   warnings about text cover `review` properties, the defect field, `correct_value` and
+   `notes`.
+
+   The warning about a classification names the `review` properties that read as before. Check
+   that none argues for the old class. The tool cannot tell which of them explain it, so it
+   also names ones that explain nothing, such as an incoming request.
+
+   If your AI system uses set phrases, most warnings will be about copied sentences. That
+   includes the correct value, which the tool takes from the original. **Read each one. Do not
+   acknowledge warnings by script:** a warning may be the only thing that makes you look at
+   text holding real information.
 
 4. **`finish`** writes the planted-error file. Each warning must be acknowledged by its code,
    which covers the exact text: if you edit the text, read it again. Two checks must name
@@ -456,7 +530,7 @@ keep your formal sign-off in your quality management system.
 - [ ] A careful reviewer could find it with what they have.
 - [ ] The expected decision is what your procedures require.
 - [ ] It looks like a real item, and nothing marks it out.
-- [ ] Its identifiers cannot match a real record.
+- [ ] Its identifiers cannot match a real record, **and nothing about them sets it apart**.
 - [ ] It holds no real data.
 
 ## Looking after the library

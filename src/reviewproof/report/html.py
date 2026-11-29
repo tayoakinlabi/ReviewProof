@@ -11,7 +11,7 @@ from html import escape
 
 from reviewproof.metrics.checks import CLASS_NAMES, Check, State, percent
 from reviewproof.metrics.stats import Rate
-from reviewproof.report.model import Group, QueueReport, Report, ReviewerResult, Voided
+from reviewproof.report.model import Group, QueueReport, Report, ReviewerResult, Routing, Voided
 from reviewproof.store.eventlog import VerifyResult
 
 _STYLE = """
@@ -454,6 +454,10 @@ def _programme(queue: QueueReport) -> str:
             f"{health.shortfalls}" + (" &ndash; add more" if health.shortfalls else ""),
         ),
         ("Repeat sightings (not counted in any score)", str(health.repeats)),
+        (
+            "Planted items shown to someone other than the reviewer named for them",
+            _elsewhere(queue.routing),
+        ),
         ("Planted errors shown but not yet decided", str(health.pending)),
         (
             "Execution refused for other reasons",
@@ -471,13 +475,34 @@ def _programme(queue: QueueReport) -> str:
             "reviewer, for a person who has already had it. The report does not know which "
             "reason applied each time.</p>"
         )
+    routing = ""
+    if queue.routing.elsewhere:
+        routing = (
+            "<p class='small'>Passing work to a colleague can be right, but each planted "
+            "error was chosen as one the <strong>named</strong> reviewer had not met. If "
+            "you did not pass work on, check how tickets are routed.</p>"
+        )
     return (
         "<h3>Health of the planted-error programme</h3>"
         f'<div class="cols">{lines}</div>'
         + shortage
+        + routing
         + "<p class='small muted'>Ready, held-back and shortage figures come from the "
-        "restricted database and settings, not from the verified log.</p>"
+        "restricted database and settings, not from the verified log. The figure on who "
+        "was shown planted items covers planted items only, where seeing one again "
+        "matters. The reviewer named for each comes from the restricted database: the "
+        "software refuses to change those rows, but the log's commitment does not cover "
+        "the reviewer's name.</p>"
     )
+
+
+def _elsewhere(routing: Routing) -> str:
+    if routing.elsewhere is None:
+        return "not checked: no reviewer was named"
+    checked = f"{routing.checked} of {routing.planted} planted items could be checked"
+    if routing.checked < routing.planted:
+        checked += "; no reviewer was named for the others"
+    return f"{routing.elsewhere} ({checked})"
 
 
 # ----------------------------------------------------------------- the rest

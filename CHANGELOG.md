@@ -17,6 +17,11 @@ reviewed them, and they have not been tested with independent reviewers or on a 
   instead of `enqueue`, so that an application that names a reviewer is told who each ticket is
   for. New requirement REQ-065. See
   [ADR-011](docs/adr/0011-changes-from-the-second-use-case.md).
+- The HTML report says how many planted items were shown to someone other than the reviewer
+  named for them, or that this could not be checked. It names nobody, covers planted items
+  only, and rests on a name the log's commitment does not cover. The CSV table does not carry
+  it. New requirement REQ-066. See
+  [ADR-012](docs/adr/0012-changes-from-the-third-use-case.md).
 
 ### Changed
 
@@ -33,9 +38,31 @@ See [ADR-010](docs/adr/0010-changes-from-the-first-use-case.md).
 - The integration guide now says how to keep reviewers' edits for a paused agent. A real and a
   planted ticket can share a key, and keeping only the latest edit for each key makes the run
   fail with nothing executed.
+- **`rp craft` warns about a changed classification more often.** In 0.2.0, changing any one
+  free-text property silenced the warning, and it was never given if the classification was
+  itself free text. Now it is given unless there is other free text and all of it was changed,
+  and it names what reads as before.
+- **New identifiers must not set planted errors apart.** The writing guide and the
+  planted-error procedure advised a reserved range, which can show reviewers which items are
+  planted. The demo did this too: its planted errors' numbers now come from the same format
+  and range as its real ones. Its results are unchanged. The guide also covers defects that
+  carry other properties with them, dates, and reading every warning.
+
+See [ADR-012](docs/adr/0012-changes-from-the-third-use-case.md).
 
 ### Fixed
 
+- **`rp craft` could add a defect that nobody added.** It gave each `replace` property its
+  own new value without comparing the originals. Now identical identifiers get one new value
+  and different ones must get different values. An identifier written two ways needs matching
+  values, and one inside another whose new values are not related raises a warning.
+  **Check the planted errors you drafted with 0.2.0:** every one that `rp plant list` marks
+  `[from real output]`, if its handling profile replaces two or more properties. Values that
+  should agree, or differ, must still do so, in the text too. Retire a faulty one and draft
+  it again under a new ID. If it was used, [void it](docs/cli.md#rp-plant-void) as
+  `more_than_one_defect`. **ReviewProof cannot find them:** it keeps nothing that
+  identifies an original. See
+  [ADR-012](docs/adr/0012-changes-from-the-third-use-case.md).
 - **The LangGraph guide was wrong about failed resumes.** It said a resumed pause is not offered
   again, but one whose resume failed is. Resuming it cannot write twice; if the failure came
   before the write function was reached, it carries out the action. If you built a scheduler on
@@ -50,6 +77,15 @@ with a shortage has the added note. **DEP-003 and MT-004 are stricter: if you ad
 validation pack, check your review screen again.** Many review tools show queue sizes. If yours
 does and you keep it, record that as a deviation from DEP-003 and assess what your results are
 worth.
+
+**`rp craft` now refuses some commands that 0.2.0 accepted:** two values for one identifier,
+and one value for two. A working file from 0.2.0 that breaks this is refused: make the draft
+again. Classification drafts can raise a new warning, as can a draft with one identifier
+inside another, so a script that acknowledges a fixed list of codes will stop. Finished
+planted-error files are not changed and import as before. **If you adapted the validation
+pack:** REQ-059's wording is stricter, REQ-066 is new, two risks list more requirements, and
+the planted-error procedure changes its row on new identifiers, its approval check and its
+table of warning signs.
 
 ## 0.2.0 (2026-11-28)
 
