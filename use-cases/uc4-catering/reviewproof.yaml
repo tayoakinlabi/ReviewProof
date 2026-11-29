@@ -1,0 +1,21 @@
+# UC4: event catering orders. A personal use case. Every name, number and rule is made up.
+reserved_target_prefix: "rp-reserved-"
+
+systems:
+  - name: order-assistant
+    model_id: scripted-agent            # no AI model is used
+    model_version: "1.0"
+    prompt_version: "1"                 # the week changes this once, to force requalification
+    tool_schema_hash: uc4-kitchen-order-1
+    intended_use: Proposes a kitchen order from a client's booking and message. Made-up use case.
+
+queues:
+  - name: kitchen-orders
+    system: order-assistant
+    task: Check a proposed kitchen order before it reaches the kitchen
+    vital_base_risk: A6          # an invented rating; on its own it gives 2% planted errors
+    planted_rate: 0.2            # raised so that a short simulation shows enough of them
+    min_review_seconds: 20
+    feedback: batched
+    item_schema: item.schema.json
+    gxp: false                   # one approver for each planted error, not its author

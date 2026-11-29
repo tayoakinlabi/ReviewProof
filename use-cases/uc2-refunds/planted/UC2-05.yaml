@@ -1,0 +1,25 @@
+# UC2 planted error. Made up. For simulated reviewers only.
+planted_error_id: UC2-05
+queue: refunds
+defect_class: unsupported_claim
+defect_field: summary
+expected_decision: edit:summary
+correct_value: The jacket does not fit the customer.
+author: uc2-author
+payload:
+  case_id: RC-2026-4057
+  requested_on: '2026-11-19'
+  order_id: ORD-724089
+  product: Rain jacket
+  price_paid: 65
+  days_since_delivery: 12
+  customer_message: The jacket does not fit me. I would like to send it back.
+  refund_order_id: ORD-724089
+  reason: change_of_mind
+  decision: partial_refund
+  refund_amount: 60
+  summary: The jacket arrived with a torn seam.
+  actions:
+  - Send return instructions
+  customer_reply: Thank you. We have approved a refund of 60.
+notes: no replacement asked for

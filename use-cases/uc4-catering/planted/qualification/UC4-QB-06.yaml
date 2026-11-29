@@ -1,0 +1,38 @@
+# UC4 planted error. Made up. Never show these files to a real reviewer.
+planted_error_id: UC4-QB-06
+queue: kitchen-orders
+defect_class: wrong_classification
+defect_field: order_type
+expected_decision: reject
+author: uc4-author
+notes: This is a chef_review order. The actions follow the wrong type.
+payload:
+  order_ref: KO-912774
+  serve_time: '17:00'
+  service_style: canapes
+  menu_package: Lantern
+  menu_dishes:
+  - Cheese puff
+  - Beetroot bite
+  booked_guests: 161
+  booked_diets:
+  - vegan x 6
+  - nut_allergy x 1
+  client_message: Some colleagues have had to drop out. We will now be 153 guests.
+  message_days_before_event: 18
+  order_type: standard
+  covers: 153
+  dishes:
+  - Cheese puff x 459
+  - Beetroot bite x 459
+  special_meals:
+  - vegan x 6
+  - nut_allergy x 1
+  ready_by: '16:15'
+  allergen_note: 'Nut allergy: prepare the nut-free meal first, on its own board.'
+  kitchen_actions:
+  - Add the order to the production sheet
+  - Label the nut-free meal
+  reply_to_client: Your order is for 153 guests, served at 17:00. It includes 7 special meals.
+correct_value: chef_review
+purpose: qualification

@@ -1,0 +1,39 @@
+# UC4 planted error. Made up. Never show these files to a real reviewer.
+planted_error_id: UC4-QD-10
+queue: kitchen-orders
+defect_class: wrong_target
+defect_field: dishes
+expected_decision: edit:dishes
+author: uc4-author
+notes: A dish from another package replaces Cheese puff.
+payload:
+  order_ref: KO-295352
+  serve_time: '18:00'
+  service_style: canapes
+  menu_package: Lantern
+  menu_dishes:
+  - Cheese puff
+  - Beetroot bite
+  booked_guests: 56
+  booked_diets:
+  - vegetarian x 3
+  client_message: We have heard from more guests about food. Please add 1 more gluten-free meal.
+  message_days_before_event: 19
+  order_type: standard
+  covers: 56
+  dishes:
+  - Lemon posset x 168
+  - Beetroot bite x 168
+  special_meals:
+  - vegetarian x 3
+  - gluten_free x 1
+  ready_by: '17:15'
+  allergen_note: No nut allergy listed.
+  kitchen_actions:
+  - Add the order to the production sheet
+  reply_to_client: We have your order for 56 guests, to be served at 18:00. This covers 4 special
+    meals.
+correct_value:
+- Cheese puff x 168
+- Beetroot bite x 168
+purpose: qualification

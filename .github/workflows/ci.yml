@@ -85,6 +85,38 @@ jobs:
             coverage report --fail-under=90 "src/reviewproof/adapters/$file.py"
           done
 
+  use-cases:
+    # Each use case with the ReviewProof release it pins, installed from PyPI, not from this
+    # source: its simulated run with its checks, then its tests.
+    strategy:
+      fail-fast: false
+      matrix:
+        use-case:
+          - {folder: uc1-maintenance, package: uc1}
+          - {folder: uc2-refunds, package: uc2}
+          - {folder: uc3-invoices, package: uc3}
+          - {folder: uc4-catering, package: uc4}
+    name: use case (${{ matrix.use-case.folder }})
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: use-cases/${{ matrix.use-case.folder }}
+    env:
+      PYDANTIC_AI_NO_BANNER: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements.txt -r requirements-dev.txt
+      - name: The published package is what runs
+        run: >-
+          python -c "import reviewproof;
+          assert 'site-packages' in reviewproof.__file__, reviewproof.__file__;
+          print(reviewproof.__version__, reviewproof.__file__)"
+      - run: python -m ${{ matrix.use-case.package }}.simulate runs/ci
+      - run: pytest
+
   evidence:
     # One run of every test, with every adapter, recorded against the requirements.
     runs-on: ubuntu-latest

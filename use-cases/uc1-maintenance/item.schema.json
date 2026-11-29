@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Maintenance work order proposal",
+  "description": "UC1. All data is made up. The rules are invented, not safety or legal advice.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "received_on",
+    "tenant_unit",
+    "request_text",
+    "work_unit",
+    "problem_summary",
+    "category",
+    "priority",
+    "trade",
+    "respond_within_hours",
+    "entry_notice_hours",
+    "actions",
+    "tenant_reply"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string",
+      "pattern": "^MR-[0-9]{4}-[0-9]{4}$"
+    },
+    "received_on": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "tenant_unit": {
+      "type": "string",
+      "pattern": "^[1-6][A-D]$"
+    },
+    "request_text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "work_unit": {
+      "type": "string",
+      "pattern": "^[1-6][A-D]$"
+    },
+    "problem_summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "general",
+        "appliance",
+        "locks_and_doors",
+        "plumbing",
+        "electrical",
+        "heating",
+        "gas"
+      ]
+    },
+    "priority": {
+      "type": "string",
+      "enum": [
+        "routine",
+        "urgent",
+        "emergency"
+      ]
+    },
+    "trade": {
+      "type": "string",
+      "enum": [
+        "handyman",
+        "appliance_technician",
+        "locksmith",
+        "plumber",
+        "electrician",
+        "heating_engineer",
+        "gas_engineer"
+      ]
+    },
+    "respond_within_hours": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 720
+    },
+    "entry_notice_hours": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 720
+    },
+    "actions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "tenant_reply": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

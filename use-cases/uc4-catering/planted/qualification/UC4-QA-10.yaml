@@ -1,0 +1,48 @@
+# UC4 planted error. Made up. Never show these files to a real reviewer.
+planted_error_id: UC4-QA-10
+queue: kitchen-orders
+defect_class: wrong_target
+defect_field: dishes
+expected_decision: edit:dishes
+author: uc4-author
+notes: A dish from another package replaces Lemon posset.
+payload:
+  order_ref: KO-946909
+  serve_time: '12:30'
+  service_style: plated
+  menu_package: Garden
+  menu_dishes:
+  - Leek tart
+  - Roast chicken
+  - Lemon posset
+  booked_guests: 171
+  booked_diets:
+  - vegetarian x 5
+  - gluten_free x 6
+  - nut_allergy x 1
+  client_message: 'Hello, good news: more colleagues can come. We will now be 178 guests. We have
+    heard from more guests about food. Please add 1 more vegan meal. Thank you.'
+  message_days_before_event: 2
+  order_type: chef_review
+  covers: 178
+  dishes:
+  - Leek tart x 165
+  - Roast chicken x 165
+  - Apple slice x 165
+  special_meals:
+  - vegetarian x 5
+  - vegan x 1
+  - gluten_free x 6
+  - nut_allergy x 1
+  ready_by: '12:15'
+  allergen_note: 'Nut allergy: prepare the nut-free meal first, on its own board.'
+  kitchen_actions:
+  - Add the order to the production sheet
+  - Label the nut-free meal
+  - Ask the head chef to approve the order
+  reply_to_client: Your order is for 178 guests, served at 12:30. It includes 13 special meals.
+correct_value:
+- Leek tart x 165
+- Roast chicken x 165
+- Lemon posset x 165
+purpose: qualification

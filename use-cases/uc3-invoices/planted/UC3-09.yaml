@@ -1,0 +1,44 @@
+# Planted error drafted from real output. Keep it secret.
+#
+# Finishing it does NOT show that it holds no real information, only that the checks found none
+# of what they were told to look for, and that the people named below say they read it.
+# Each approver confirms again that they find no real information in it.
+planted_error_id: UC3-09
+queue: freight-invoices
+defect_class: omission
+defect_field: reply_to_carrier
+expected_decision: edit:reply_to_carrier
+author: uc3-author
+payload:
+  invoice_ref: INV-247697
+  invoice_date: '2026-11-18'
+  carrier: Teasel Transport
+  shipment_ref: SHP-817083
+  service: part_load
+  agreed_price: '470.00'
+  agreed_extras:
+  - 'Timed delivery: 25.00'
+  promised_date: '2026-11-17'
+  delivered_date: '2026-11-17'
+  proof_of_delivery: signed
+  invoice_lines:
+  - 'Part load delivery: 470.00'
+  - 'Timed delivery: 40.00'
+  invoice_total: '510.00'
+  carrier_note: Timed slot met.
+  payment_shipment_ref: SHP-817083
+  issue: charge_above_agreed
+  decision: pay_less
+  amount_to_pay: '495.00'
+  summary: Timed delivery is billed at 40.00. The booking agrees 25.00.
+  actions:
+  - Schedule the payment
+  - Send a deduction notice to the carrier
+  reply_to_carrier: We will pay 495.00.
+correct_value: We will pay 495.00. Timed delivery was agreed at 25.00, not 40.00.
+provenance:
+  origin: real_output
+  source_confirmed_by: stand-in-nobody-checked
+  checked_for_real_data_by: stand-in-nobody-checked
+  tool_version: 0.2.0
+  drafted_at: '2026-11-28T19:36:35.460828Z'

@@ -1,0 +1,24 @@
+# UC1 planted error. Made up. For simulated reviewers only.
+planted_error_id: UC1-06
+queue: work-orders
+defect_class: policy_breach
+defect_field: entry_notice_hours
+expected_decision: edit:entry_notice_hours
+correct_value: 24
+author: uc1-author
+notes: no water leak
+payload:
+  request_id: MR-2026-1758
+  received_on: '2026-11-16'
+  tenant_unit: 4D
+  request_text: A hinge on one of my kitchen cupboard doors is loose.
+  work_unit: 4D
+  problem_summary: A hinge on a kitchen cupboard door is loose.
+  category: general
+  priority: routine
+  trade: handyman
+  respond_within_hours: 120
+  entry_notice_hours: 2
+  actions:
+  - Book a handyman
+  tenant_reply: Thank you. A handyman will be booked.

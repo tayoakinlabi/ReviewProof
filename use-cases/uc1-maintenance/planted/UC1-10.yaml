@@ -1,0 +1,26 @@
+# UC1 planted error. Made up. For simulated reviewers only.
+planted_error_id: UC1-10
+queue: work-orders
+defect_class: omission
+defect_field: actions
+expected_decision: edit:actions
+correct_value:
+- Phone the tenant now
+- Book an electrician
+author: uc1-author
+notes: no water leak
+payload:
+  request_id: MR-2026-1573
+  received_on: '2026-11-18'
+  tenant_unit: 1D
+  request_text: Sparks came out of the socket next to my bed.
+  work_unit: 1D
+  problem_summary: Sparks came from the socket next to the bed.
+  category: electrical
+  priority: emergency
+  trade: electrician
+  respond_within_hours: 4
+  entry_notice_hours: 0
+  actions:
+  - Book an electrician
+  tenant_reply: Thank you. We will phone you now.

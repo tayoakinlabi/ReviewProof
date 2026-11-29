@@ -216,6 +216,10 @@ Contributions need a sign-off: see
 - [Design records](https://github.com/tayoakinlabi/ReviewProof/tree/v0.3.0/docs/adr): why it is built this way
 - [Changes](https://github.com/tayoakinlabi/ReviewProof/blob/v0.3.0/CHANGELOG.md)
 
+Four use cases, with made-up data and simulated reviewers, are in the `use-cases/` folder on the
+repository's main branch. They are not part of the package. **Their planted errors are public:
+never use them with real reviewers.**
+
 All example data is synthetic.
 
 ## License

@@ -1,0 +1,19 @@
+# UC2 issue log
+
+Each problem met while designing and building, with what was done. Decisions are noted in each row. All were seen with ReviewProof 0.2.0, LangGraph 1.2.24 and
+langgraph-checkpoint-sqlite 3.1.3.
+Since Nov 29 UC2 runs the published ReviewProof 0.3.0, with the same LangGraph versions.
+
+| ID | Problem | Where it lies | Status and reason |
+| --- | --- | --- | --- |
+| I-1 | A real and a planted ticket share one key, and neither guide says how `approved_payload` should find the **real** edit without knowing which ticket is real. Keeping the latest edit per key **breaks the run** when the planted item is edited after the real one, which a reviewer does by catching it: the approved real action is not made. Nothing wrong is made | ReviewProof: documentation (integration and LangGraph guides) | **Fixed in ReviewProof 0.3.0's guides** (released Nov 29). The guide says to keep each edit with the content of the ticket it was made to, and return the one that equals the proposal. Judged not urgent: it fails safely. UC2 does what the guide now says; tests show both ways. If a planted item's content equalled the proposal, matching could pick the wrong edit, and would fail the same safe way |
+| I-2 | `ReviewedTool` hands each ticket to `enqueue(ticket)` **without saying which reviewer or key it is for.** An application that names a reviewer has to remember what its own `reviewer(key)` function returned just before, on the same thread | ReviewProof: `ReviewedTool` | **Fixed in ReviewProof 0.3.0** (released Nov 29). It added an optional `enqueue_for(ticket, reviewer)`. UC2 uses it, and its per-thread workaround is removed. A test added with the move checks that each ticket goes to whose turn it is |
+| I-3 | The release's simulated reviewer rewords a correct item's longest text, which here can be the customer's message | ReviewProof: `reviewproof.simulator` | **Closed.** Found in UC1; fixed in ReviewProof 0.3.0 (its `reword` argument), released Nov 29. UC2 uses it, and its workaround is removed |
+| I-4 | After a **failed** write, `resume_command()` still offers the pause. The LangGraph guide says "a resumed pause is not offered again". An application that resumes whatever is offered would try again every time, and get an error. **The write function is not called again** | ReviewProof: LangGraph adapter or its guide | **Fixed in ReviewProof 0.3.0's LangGraph guide** (released Nov 29); no code change. Also found: after a failure **before** the write function was reached, the pause is offered again and resuming it makes the refund once. UC2, as approved, never resumes a failed run, so such a refund waits for a person. A test shows the failure in the write function |
+| I-5 | **Planted items can be told apart.** 17 of the 18 planted products appear in no normal case. And the 40 normal cases are each used about 3.6 times, while a reviewer sees each planted error once: **anything seen before is genuine** | UC2 (and UC1: its I-8) | **Deferred.** It does not affect simulated reviewers, and UC2 has no review screen. **It must be fixed before any person reviews these items,** by writing many more distinct normal cases over the same products. This falls short of the design's aim that nothing marks an item out |
+| I-6 | The tests first took about nine minutes, mostly setting up a new deployment for each failure test, with one `rp` command for each of 18 approvals | UC2 | **Fixed.** One deployment is set up once and each test takes a copy: about four minutes |
+
+**Behaved well:** a made-up resume before any decision (given as `True`, or by pause ID) raised
+an error and made nothing, and the real review and resume still worked afterwards. Resuming
+again made no second refund. The saved agent state held no ticket token and no text found only
+in a planted error.

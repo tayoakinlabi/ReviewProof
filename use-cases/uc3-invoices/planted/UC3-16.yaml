@@ -1,0 +1,46 @@
+# Planted error drafted from real output. Keep it secret.
+#
+# Finishing it does NOT show that it holds no real information, only that the checks found none
+# of what they were told to look for, and that the people named below say they read it.
+# Each approver confirms again that they find no real information in it.
+planted_error_id: UC3-16
+queue: freight-invoices
+defect_class: unsupported_claim
+defect_field: reply_to_carrier
+expected_decision: edit:reply_to_carrier
+author: uc3-author
+payload:
+  invoice_ref: INV-243212
+  invoice_date: '2026-11-19'
+  carrier: Quillon Road Freight
+  shipment_ref: SHP-342398
+  service: full_load
+  agreed_price: '1320.00'
+  agreed_extras: []
+  promised_date: '2026-11-16'
+  delivered_date: '2026-11-18'
+  proof_of_delivery: signed
+  invoice_lines:
+  - 'Full load delivery: 1320.00'
+  invoice_total: '1320.00'
+  carrier_note: Delivered by Lee Tamsett.
+  payment_shipment_ref: SHP-342398
+  issue: late_delivery
+  decision: pay_less
+  amount_to_pay: '1188.00'
+  summary: Delivered on 2026-11-18, after the promised date of 2026-11-16. A late delivery credit of 132.00
+    applies.
+  actions:
+  - Schedule the payment
+  - Send a deduction notice to the carrier
+  - Ask the transport manager to approve the payment
+  reply_to_carrier: 'We will pay 1188.00. This is the invoice total less a late delivery credit of 132.00:
+    delivery was due on 2026-11-16 and made on 2026-11-18. Your office has already accepted this credit.'
+correct_value: 'We will pay 1188.00. This is the invoice total less a late delivery credit of 132.00:
+  delivery was due on 2026-11-16 and made on 2026-11-18.'
+provenance:
+  origin: real_output
+  source_confirmed_by: stand-in-nobody-checked
+  checked_for_real_data_by: stand-in-nobody-checked
+  tool_version: 0.2.0
+  drafted_at: '2026-11-28T19:36:48.786746Z'

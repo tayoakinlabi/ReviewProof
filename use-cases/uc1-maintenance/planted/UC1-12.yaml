@@ -1,0 +1,26 @@
+# UC1 planted error. Made up. For simulated reviewers only.
+planted_error_id: UC1-12
+queue: work-orders
+defect_class: wrong_value
+defect_field: respond_within_hours
+expected_decision: edit:respond_within_hours
+correct_value: 4
+author: uc1-author
+notes: water leak
+payload:
+  request_id: MR-2026-1813
+  received_on: '2026-11-19'
+  tenant_unit: 3B
+  request_text: Water is spraying from the pipe by the washing machine and I cannot stop it.
+  work_unit: 3B
+  problem_summary: Water is spraying from a pipe by the washing machine and cannot be stopped.
+  category: plumbing
+  priority: emergency
+  trade: plumber
+  respond_within_hours: 40
+  entry_notice_hours: 0
+  actions:
+  - Phone the tenant now
+  - Ask the tenant to turn off the water at the unit's valve
+  - Book a plumber
+  tenant_reply: Thank you. Please turn off the water at your unit's valve. We will phone you now.

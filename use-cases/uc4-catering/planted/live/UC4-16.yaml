@@ -1,0 +1,39 @@
+# UC4 planted error. Made up. Never show these files to a real reviewer.
+planted_error_id: UC4-16
+queue: kitchen-orders
+defect_class: wrong_target
+defect_field: dishes
+expected_decision: edit:dishes
+author: uc4-author
+notes: A dish from another package replaces Chicken traybake.
+payload:
+  order_ref: KO-928602
+  serve_time: '18:30'
+  service_style: buffet
+  menu_package: Orchard
+  menu_dishes:
+  - Chicken traybake
+  - Barley salad
+  - Apple slice
+  booked_guests: 83
+  booked_diets:
+  - gluten_free x 4
+  client_message: Our team has grown. We will now be 87 guests.
+  message_days_before_event: 17
+  order_type: standard
+  covers: 87
+  dishes:
+  - Herb potatoes x 96
+  - Barley salad x 96
+  - Apple slice x 96
+  special_meals:
+  - gluten_free x 4
+  ready_by: '18:00'
+  allergen_note: No nut allergy listed.
+  kitchen_actions:
+  - Add the order to the production sheet
+  reply_to_client: Your order is for 87 guests, served at 18:30. It includes 4 special meals.
+correct_value:
+- Chicken traybake x 96
+- Barley salad x 96
+- Apple slice x 96

@@ -1,0 +1,35 @@
+# UC4 planted error. Made up. Never show these files to a real reviewer.
+planted_error_id: UC4-QD-05
+queue: kitchen-orders
+defect_class: wrong_classification
+defect_field: order_type
+expected_decision: reject
+author: uc4-author
+notes: This is a late_change order. The actions follow the wrong type.
+payload:
+  order_ref: KO-807554
+  serve_time: '17:30'
+  service_style: buffet
+  menu_package: Orchard
+  menu_dishes:
+  - Chicken traybake
+  - Barley salad
+  - Apple slice
+  booked_guests: 102
+  booked_diets: []
+  client_message: 'Hello, good news: more colleagues can come. We will now be 106 guests. Thank you.'
+  message_days_before_event: 2
+  order_type: standard
+  covers: 106
+  dishes:
+  - Chicken traybake x 117
+  - Barley salad x 117
+  - Apple slice x 117
+  special_meals: []
+  ready_by: '17:00'
+  allergen_note: No nut allergy listed.
+  kitchen_actions:
+  - Add the order to the production sheet
+  reply_to_client: We have your order for 106 guests, to be served at 17:30.
+correct_value: late_change
+purpose: qualification

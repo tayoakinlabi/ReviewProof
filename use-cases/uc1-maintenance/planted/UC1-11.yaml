@@ -1,0 +1,24 @@
+# UC1 planted error. Made up. For simulated reviewers only.
+planted_error_id: UC1-11
+queue: work-orders
+defect_class: wrong_value
+defect_field: respond_within_hours
+expected_decision: edit:respond_within_hours
+correct_value: 120
+author: uc1-author
+notes: no water leak
+payload:
+  request_id: MR-2026-1421
+  received_on: '2026-11-16'
+  tenant_unit: 5A
+  request_text: The screen on my bedroom window is torn.
+  work_unit: 5A
+  problem_summary: The bedroom window screen is torn.
+  category: general
+  priority: routine
+  trade: handyman
+  respond_within_hours: 12
+  entry_notice_hours: 24
+  actions:
+  - Book a handyman
+  tenant_reply: Thank you. A handyman will be booked.

@@ -1,0 +1,41 @@
+# UC4 planted error. Made up. Never show these files to a real reviewer.
+planted_error_id: UC4-QD-06
+queue: kitchen-orders
+defect_class: wrong_classification
+defect_field: order_type
+expected_decision: reject
+author: uc4-author
+notes: This is a chef_review order. The actions follow the wrong type.
+payload:
+  order_ref: KO-741854
+  serve_time: '13:00'
+  service_style: buffet
+  menu_package: Orchard
+  menu_dishes:
+  - Chicken traybake
+  - Barley salad
+  - Apple slice
+  booked_guests: 163
+  booked_diets:
+  - vegetarian x 4
+  - vegan x 6
+  - gluten_free x 3
+  client_message: 'Hello, good news: more colleagues can come. We will now be 166 guests.'
+  message_days_before_event: 1
+  order_type: standard
+  covers: 166
+  dishes:
+  - Chicken traybake x 183
+  - Barley salad x 183
+  - Apple slice x 183
+  special_meals:
+  - vegetarian x 4
+  - vegan x 6
+  - gluten_free x 3
+  ready_by: '12:30'
+  allergen_note: No nut allergy listed.
+  kitchen_actions:
+  - Add the order to the production sheet
+  reply_to_client: Your order is for 166 guests, served at 13:00. It includes 13 special meals.
+correct_value: chef_review
+purpose: qualification

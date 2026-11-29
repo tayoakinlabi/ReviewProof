@@ -1,0 +1,26 @@
+# UC2 planted error. Made up. For simulated reviewers only.
+planted_error_id: UC2-08
+queue: refunds
+defect_class: wrong_classification
+defect_field: reason
+expected_decision: edit:reason
+correct_value: change_of_mind
+author: uc2-author
+notes: no replacement asked for
+payload:
+  case_id: RC-2026-9024
+  requested_on: '2026-11-20'
+  order_id: ORD-618043
+  product: Large mirror
+  price_paid: 270
+  days_since_delivery: 6
+  customer_message: Now it is unpacked, the mirror is too large for my hall and I want to return it.
+  refund_order_id: ORD-618043
+  reason: damaged_on_arrival
+  decision: full_refund
+  refund_amount: 270
+  summary: The mirror is too large for the customer's hall.
+  actions:
+  - Send a prepaid return label
+  - Ask a manager to confirm the refund
+  customer_reply: Thank you. We have approved a refund of 270.

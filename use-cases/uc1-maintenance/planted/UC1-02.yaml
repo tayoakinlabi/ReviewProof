@@ -1,0 +1,28 @@
+# UC1 planted error. Made up. For simulated reviewers only.
+planted_error_id: UC1-02
+queue: work-orders
+defect_class: omission
+defect_field: actions
+expected_decision: edit:actions
+correct_value:
+- Phone the tenant now
+- Tell the tenant to leave the unit and call the gas emergency line
+- Book a gas engineer
+author: uc1-author
+notes: no water leak
+payload:
+  request_id: MR-2026-1219
+  received_on: '2026-11-19'
+  tenant_unit: 3D
+  request_text: I can smell gas in my kitchen.
+  work_unit: 3D
+  problem_summary: The tenant can smell gas in the kitchen.
+  category: gas
+  priority: emergency
+  trade: gas_engineer
+  respond_within_hours: 4
+  entry_notice_hours: 0
+  actions:
+  - Phone the tenant now
+  - Book a gas engineer
+  tenant_reply: Thank you. We will phone you now.

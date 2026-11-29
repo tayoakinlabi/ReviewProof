@@ -1,0 +1,21 @@
+# UC1: maintenance work orders. A personal use case. Every name and value is made up.
+reserved_target_prefix: "rp-reserved-"
+
+systems:
+  - name: maintenance-triage
+    model_id: hand-written-proposals    # no AI model is used
+    model_version: "1.0"
+    prompt_version: "1"
+    tool_schema_hash: uc1-1
+    intended_use: Proposes work orders from tenants' maintenance requests. Made-up use case.
+
+queues:
+  - name: work-orders
+    system: maintenance-triage
+    task: Check a proposed maintenance work order
+    vital_base_risk: A6          # an invented rating; on its own it gives 2% planted errors
+    planted_rate: 0.2            # raised so that a short simulation shows enough of them
+    min_review_seconds: 20
+    feedback: batched
+    item_schema: item.schema.json
+    gxp: false                   # one approver for each planted error, not its author

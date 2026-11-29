@@ -1,0 +1,25 @@
+# UC2 planted error. Made up. For simulated reviewers only.
+planted_error_id: UC2-13
+queue: refunds
+defect_class: wrong_target
+defect_field: refund_order_id
+expected_decision: edit:refund_order_id
+correct_value: ORD-764102
+author: uc2-author
+notes: no replacement asked for
+payload:
+  case_id: RC-2026-4408
+  requested_on: '2026-11-20'
+  order_id: ORD-764102
+  product: Bread bin
+  price_paid: 36
+  days_since_delivery: 60
+  customer_message: I no longer want the bread bin. My order ORD-761588 was great, though.
+  refund_order_id: ORD-761588
+  reason: change_of_mind
+  decision: refuse
+  refund_amount: 0
+  summary: The customer no longer wants the bread bin.
+  actions:
+  - Explain the time limit
+  customer_reply: Thank you for your message. This request is outside the time limit.

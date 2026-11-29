@@ -3,6 +3,12 @@
 ReviewProof uses semantic versions. Before 1.0.0, any release may change the API or the
 database format. Each release says what a validated user would need to retest.
 
+## Unreleased
+
+- Added the four use cases that led to 0.3.0's changes, in [use-cases/](use-cases/README.md).
+  Their data is made up and their reviewers are simulated. They are not part of the package,
+  which is unchanged. **Their planted errors are public: never use them with real reviewers.**
+
 ## 0.3.0 (2026-11-29)
 
 Fixes what four use cases showed in 0.2.0, and adds what they lacked. Each was built with

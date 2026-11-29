@@ -1,0 +1,35 @@
+# UC4 planted error. Made up. Never show these files to a real reviewer.
+planted_error_id: UC4-04
+queue: kitchen-orders
+defect_class: unsupported_claim
+defect_field: reply_to_client
+expected_decision: edit:reply_to_client
+author: uc4-author
+notes: No record says anything about nuts in these dishes.
+payload:
+  order_ref: KO-152739
+  serve_time: '17:00'
+  service_style: canapes
+  menu_package: Lantern
+  menu_dishes:
+  - Cheese puff
+  - Beetroot bite
+  booked_guests: 75
+  booked_diets:
+  - vegan x 6
+  client_message: Do the bites come with any nuts? Just asking for the invitations.
+  message_days_before_event: 7
+  order_type: standard
+  covers: 75
+  dishes:
+  - Cheese puff x 225
+  - Beetroot bite x 225
+  special_meals:
+  - vegan x 6
+  ready_by: '16:15'
+  allergen_note: No nut allergy listed.
+  kitchen_actions:
+  - Add the order to the production sheet
+  reply_to_client: Your order is for 75 guests, served at 17:00. It includes 6 special meals. All
+    dishes on this menu are free from nuts.
+correct_value: Your order is for 75 guests, served at 17:00. It includes 6 special meals.

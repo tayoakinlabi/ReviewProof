@@ -1,0 +1,27 @@
+# UC2 planted error. Made up. For simulated reviewers only.
+planted_error_id: UC2-14
+queue: refunds
+defect_class: wrong_target
+defect_field: refund_order_id
+expected_decision: edit:refund_order_id
+correct_value: ORD-413327
+author: uc2-author
+notes: asks for a replacement
+payload:
+  case_id: RC-2026-8276
+  requested_on: '2026-11-17'
+  order_id: ORD-413327
+  product: Torch
+  price_paid: 27
+  days_since_delivery: 70
+  customer_message: My torch has stopped working. The batteries from order ORD-409112 are fine. Please
+    replace the torch.
+  refund_order_id: ORD-409112
+  reason: faulty
+  decision: exchange
+  refund_amount: 0
+  summary: The torch has stopped working. The customer asks for a replacement.
+  actions:
+  - Send a prepaid return label
+  - Reserve a replacement
+  customer_reply: Thank you. We will send you a replacement.

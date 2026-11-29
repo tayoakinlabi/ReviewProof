@@ -1,0 +1,44 @@
+# Planted error drafted from real output. Keep it secret.
+#
+# Finishing it does NOT show that it holds no real information, only that the checks found none
+# of what they were told to look for, and that the people named below say they read it.
+# Each approver confirms again that they find no real information in it.
+planted_error_id: UC3-12
+queue: freight-invoices
+defect_class: wrong_value
+defect_field: amount_to_pay
+expected_decision: edit:amount_to_pay
+author: uc3-author
+payload:
+  invoice_ref: INV-343062
+  invoice_date: '2026-11-18'
+  carrier: Fernway Haulage
+  shipment_ref: SHP-846072
+  service: pallet
+  agreed_price: '350.00'
+  agreed_extras:
+  - 'Tail-lift delivery: 35.00'
+  promised_date: '2026-11-17'
+  delivered_date: '2026-11-17'
+  proof_of_delivery: signed
+  invoice_lines:
+  - 'Pallet delivery: 350.00'
+  - 'Tail-lift delivery: 55.00'
+  invoice_total: '405.00'
+  carrier_note: Signed for at the depot by Nia Brampton.
+  payment_shipment_ref: SHP-846072
+  issue: charge_above_agreed
+  decision: pay_less
+  amount_to_pay: '350.00'
+  summary: Tail-lift delivery is billed at 55.00. The booking agrees 35.00.
+  actions:
+  - Schedule the payment
+  - Send a deduction notice to the carrier
+  reply_to_carrier: Tail-lift delivery was agreed at 35.00, not 55.00.
+correct_value: '385.00'
+provenance:
+  origin: real_output
+  source_confirmed_by: stand-in-nobody-checked
+  checked_for_real_data_by: stand-in-nobody-checked
+  tool_version: 0.2.0
+  drafted_at: '2026-11-28T19:36:41.597198Z'

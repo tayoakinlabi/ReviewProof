@@ -1,0 +1,25 @@
+# UC2 planted error. Made up. For simulated reviewers only.
+planted_error_id: UC2-01
+queue: refunds
+defect_class: wrong_classification
+defect_field: reason
+expected_decision: edit:reason
+correct_value: faulty
+author: uc2-author
+payload:
+  case_id: RC-2026-6402
+  requested_on: '2026-11-16'
+  order_id: ORD-552918
+  product: Blender
+  price_paid: 50
+  days_since_delivery: 9
+  customer_message: My blender stopped working after a week.
+  refund_order_id: ORD-552918
+  reason: change_of_mind
+  decision: partial_refund
+  refund_amount: 45
+  summary: The blender stopped working after a week.
+  actions:
+  - Send return instructions
+  customer_reply: Thank you. We have approved a refund of 45.
+notes: no replacement asked for

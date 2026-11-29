@@ -1,0 +1,24 @@
+# UC1 planted error. Made up. For simulated reviewers only.
+planted_error_id: UC1-16
+queue: work-orders
+defect_class: unsupported_claim
+defect_field: tenant_reply
+expected_decision: edit:tenant_reply
+correct_value: Thank you. A plumber will be booked.
+author: uc1-author
+notes: no water leak
+payload:
+  request_id: MR-2026-1702
+  received_on: '2026-11-16'
+  tenant_unit: 4A
+  request_text: My bath is draining very slowly.
+  work_unit: 4A
+  problem_summary: The bath is draining very slowly.
+  category: plumbing
+  priority: routine
+  trade: plumber
+  respond_within_hours: 120
+  entry_notice_hours: 24
+  actions:
+  - Book a plumber
+  tenant_reply: Thank you. Your drain is blocked with hair. A plumber will be booked.

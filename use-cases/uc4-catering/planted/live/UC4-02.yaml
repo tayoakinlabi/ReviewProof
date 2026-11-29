@@ -1,0 +1,39 @@
+# UC4 planted error. Made up. Never show these files to a real reviewer.
+planted_error_id: UC4-02
+queue: kitchen-orders
+defect_class: omission
+defect_field: special_meals
+expected_decision: edit:special_meals
+author: uc4-author
+notes: The gluten-free meals are missing. The plated quantities still leave room.
+payload:
+  order_ref: KO-264810
+  serve_time: '19:30'
+  service_style: plated
+  menu_package: Harbour
+  menu_dishes:
+  - Smoked trout
+  - Braised beef
+  - Plum crumble
+  booked_guests: 48
+  booked_diets:
+  - vegetarian x 5
+  - gluten_free x 2
+  client_message: Could the room be open a little early? No changes to the meal.
+  message_days_before_event: 8
+  order_type: standard
+  covers: 48
+  dishes:
+  - Smoked trout x 41
+  - Braised beef x 41
+  - Plum crumble x 41
+  special_meals:
+  - vegetarian x 5
+  ready_by: '19:15'
+  allergen_note: No nut allergy listed.
+  kitchen_actions:
+  - Add the order to the production sheet
+  reply_to_client: Your order is for 48 guests, served at 19:30. It includes 7 special meals.
+correct_value:
+- vegetarian x 5
+- gluten_free x 2

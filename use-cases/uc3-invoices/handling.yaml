@@ -1,0 +1,37 @@
+# UC3's handling profile for rp craft. The export beside it is made up.
+queue: freight-invoices
+properties:
+  invoice_ref: {handling: replace, pattern: "INV-{6 digits}"}
+  invoice_date: shift_date
+  carrier: keep              # invented here; a real carrier's name may be confidential
+  shipment_ref: {handling: replace, pattern: "SHP-{6 digits}"}
+  service: keep
+  agreed_price: keep
+  agreed_extras: review
+  promised_date: shift_date
+  delivered_date: shift_date
+  proof_of_delivery: keep
+  invoice_lines: review
+  invoice_total: keep
+  carrier_note: review
+  # The same value as shipment_ref: one identifier gets one new value.
+  payment_shipment_ref: {handling: replace, pattern: "SHP-{6 digits}"}
+  issue: keep                # the classification; review would silence a warning
+  decision: review           # follows from other fields, so a wrong one changes several
+  amount_to_pay: review
+  summary: review
+  actions: review
+  reply_to_carrier: review
+# Made-up names that stand for a business's own people and places.
+blocked_terms:
+  - Hollowbrook
+  - Dana Whitlock
+  - Whitlock
+  - Rowan Pettifer
+  - Pettifer
+  - Imre Castellan
+  - Castellan
+  - Corin Ashby
+  - Ashby
+  - Petra Imlach
+  - Imlach

@@ -1,0 +1,25 @@
+# UC2 planted error. Made up. For simulated reviewers only.
+planted_error_id: UC2-03
+queue: refunds
+defect_class: wrong_value
+defect_field: refund_amount
+expected_decision: edit:refund_amount
+correct_value: 40
+author: uc2-author
+payload:
+  case_id: RC-2026-8931
+  requested_on: '2026-11-20'
+  order_id: ORD-690375
+  product: Electric kettle
+  price_paid: 40
+  days_since_delivery: 60
+  customer_message: The kettle no longer heats the water.
+  refund_order_id: ORD-690375
+  reason: faulty
+  decision: full_refund
+  refund_amount: 49
+  summary: The kettle no longer heats water.
+  actions:
+  - Send a prepaid return label
+  customer_reply: Thank you. We have approved your refund.
+notes: no replacement asked for

@@ -1,0 +1,3 @@
+reviewproof[openai-agents]==0.3.0
+openai-agents==0.26.0
+openai==3.60.0

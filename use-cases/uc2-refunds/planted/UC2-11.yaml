@@ -1,0 +1,25 @@
+# UC2 planted error. Made up. For simulated reviewers only.
+planted_error_id: UC2-11
+queue: refunds
+defect_class: wrong_value
+defect_field: refund_amount
+expected_decision: edit:refund_amount
+correct_value: 29
+author: uc2-author
+notes: no replacement asked for
+payload:
+  case_id: RC-2026-2530
+  requested_on: '2026-11-16'
+  order_id: ORD-529871
+  product: Lampshade
+  price_paid: 34
+  days_since_delivery: 10
+  customer_message: I have gone off the lampshade and want to return it.
+  refund_order_id: ORD-529871
+  reason: change_of_mind
+  decision: partial_refund
+  refund_amount: 34
+  summary: The customer no longer likes the lampshade.
+  actions:
+  - Send return instructions
+  customer_reply: Thank you. We have approved your refund.

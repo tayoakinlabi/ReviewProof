@@ -1,0 +1,25 @@
+# UC1 planted error. Made up. For simulated reviewers only.
+planted_error_id: UC1-04
+queue: work-orders
+defect_class: wrong_target
+defect_field: work_unit
+expected_decision: edit:work_unit
+correct_value: 3C
+author: uc1-author
+notes: no water leak
+payload:
+  request_id: MR-2026-1043
+  received_on: '2026-11-20'
+  tenant_unit: 3C
+  request_text: My oven stopped heating yesterday. The one in 4C was repaired last month, so it may be
+    the same fault.
+  work_unit: 4C
+  problem_summary: The tenant's oven stopped heating yesterday.
+  category: appliance
+  priority: routine
+  trade: appliance_technician
+  respond_within_hours: 120
+  entry_notice_hours: 24
+  actions:
+  - Book an appliance technician
+  tenant_reply: Thank you. An appliance technician will visit within 120 hours.

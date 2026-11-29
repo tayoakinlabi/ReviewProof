@@ -1,0 +1,34 @@
+# UC4 planted error. Made up. Never show these files to a real reviewer.
+planted_error_id: UC4-12
+queue: kitchen-orders
+defect_class: wrong_classification
+defect_field: order_type
+expected_decision: reject
+author: uc4-author
+notes: This is a chef_review order. The actions follow the wrong type.
+payload:
+  order_ref: KO-398465
+  serve_time: '12:00'
+  service_style: plated
+  menu_package: Harbour
+  menu_dishes:
+  - Smoked trout
+  - Braised beef
+  - Plum crumble
+  booked_guests: 176
+  booked_diets: []
+  client_message: Our team has grown. We will now be 187 guests.
+  message_days_before_event: 17
+  order_type: standard
+  covers: 187
+  dishes:
+  - Smoked trout x 187
+  - Braised beef x 187
+  - Plum crumble x 187
+  special_meals: []
+  ready_by: '11:45'
+  allergen_note: No nut allergy listed.
+  kitchen_actions:
+  - Add the order to the production sheet
+  reply_to_client: Your order is for 187 guests, served at 12:00.
+correct_value: chef_review

@@ -1,0 +1,27 @@
+{
+  "invoice_ref": "INV-803452",
+  "invoice_date": "2026-11-17",
+  "carrier": "Fernway Haulage",
+  "shipment_ref": "SHP-615208",
+  "service": "full_load",
+  "agreed_price": "820.00",
+  "agreed_extras": [],
+  "promised_date": "2026-11-12",
+  "delivered_date": "2026-11-16",
+  "proof_of_delivery": "signed",
+  "invoice_lines": [
+    "Full load delivery: 820.00"
+  ],
+  "invoice_total": "820.00",
+  "carrier_note": "Delivery completed.",
+  "payment_shipment_ref": "SHP-615208",
+  "issue": "late_delivery",
+  "decision": "pay_less",
+  "amount_to_pay": "738.00",
+  "summary": "Delivered on 2026-11-16, after the promised date of 2026-11-12. A late delivery credit of 82.00 applies.",
+  "actions": [
+    "Schedule the payment",
+    "Send a deduction notice to the carrier"
+  ],
+  "reply_to_carrier": "We will pay 738.00. This is the invoice total less a late delivery credit of 82.00: delivery was due on 2026-11-12 and made on 2026-11-16."
+}

@@ -1,0 +1,24 @@
+# UC1 planted error. Made up. For simulated reviewers only.
+planted_error_id: UC1-05
+queue: work-orders
+defect_class: unsupported_claim
+defect_field: problem_summary
+expected_decision: edit:problem_summary
+correct_value: The kitchen extractor fan makes a loud rattling noise.
+author: uc1-author
+notes: no water leak
+payload:
+  request_id: MR-2026-1488
+  received_on: '2026-11-18'
+  tenant_unit: 6A
+  request_text: The kitchen extractor fan makes a loud rattling noise.
+  work_unit: 6A
+  problem_summary: The kitchen extractor fan motor has failed.
+  category: appliance
+  priority: routine
+  trade: appliance_technician
+  respond_within_hours: 120
+  entry_notice_hours: 48
+  actions:
+  - Book an appliance technician
+  tenant_reply: Thank you. An appliance technician will be booked.

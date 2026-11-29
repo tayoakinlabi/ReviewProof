@@ -1,0 +1,27 @@
+# UC2 planted error. Made up. For simulated reviewers only.
+planted_error_id: UC2-02
+queue: refunds
+defect_class: omission
+defect_field: actions
+expected_decision: edit:actions
+correct_value:
+- Send a prepaid return label
+- Reserve a replacement
+author: uc2-author
+payload:
+  case_id: RC-2026-2276
+  requested_on: '2026-11-18'
+  order_id: ORD-307451
+  product: Desk lamp
+  price_paid: 35
+  days_since_delivery: 2
+  customer_message: The lamp shade was cracked when I opened the box. Please send me another one.
+  refund_order_id: ORD-307451
+  reason: damaged_on_arrival
+  decision: exchange
+  refund_amount: 0
+  summary: The lamp shade was cracked on arrival. The customer asks for another one.
+  actions:
+  - Send a prepaid return label
+  customer_reply: Thank you. We will send you a replacement.
+notes: asks for a replacement

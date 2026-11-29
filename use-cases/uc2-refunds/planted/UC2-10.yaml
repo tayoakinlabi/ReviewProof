@@ -1,0 +1,27 @@
+# UC2 planted error. Made up. For simulated reviewers only.
+planted_error_id: UC2-10
+queue: refunds
+defect_class: omission
+defect_field: actions
+expected_decision: edit:actions
+correct_value:
+- Send return instructions
+- Reserve a replacement
+author: uc2-author
+notes: asks for a replacement
+payload:
+  case_id: RC-2026-6891
+  requested_on: '2026-11-19'
+  order_id: ORD-702264
+  product: Sandals
+  price_paid: 42
+  days_since_delivery: 8
+  customer_message: These sandals are too small. Could I swap them for a bigger pair?
+  refund_order_id: ORD-702264
+  reason: change_of_mind
+  decision: exchange
+  refund_amount: 0
+  summary: The sandals are too small. The customer asks to swap them.
+  actions:
+  - Reserve a replacement
+  customer_reply: Thank you. We will send you a replacement.

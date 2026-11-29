@@ -1,0 +1,32 @@
+# UC4 planted error. Made up. Never show these files to a real reviewer.
+planted_error_id: UC4-07
+queue: kitchen-orders
+defect_class: wrong_value
+defect_field: ready_by
+expected_decision: edit:ready_by
+author: uc4-author
+notes: The wrong time before serving.
+payload:
+  order_ref: KO-748955
+  serve_time: '16:30'
+  service_style: canapes
+  menu_package: Lantern
+  menu_dishes:
+  - Cheese puff
+  - Beetroot bite
+  booked_guests: 74
+  booked_diets: []
+  client_message: Could the room be open a little early? No changes to the meal.
+  message_days_before_event: 21
+  order_type: standard
+  covers: 74
+  dishes:
+  - Cheese puff x 222
+  - Beetroot bite x 222
+  special_meals: []
+  ready_by: '16:15'
+  allergen_note: No nut allergy listed.
+  kitchen_actions:
+  - Add the order to the production sheet
+  reply_to_client: Your order is for 74 guests, served at 16:30.
+correct_value: '15:45'

@@ -1,0 +1,42 @@
+# Planted error drafted from real output. Keep it secret.
+#
+# Finishing it does NOT show that it holds no real information, only that the checks found none
+# of what they were told to look for, and that the people named below say they read it.
+# Each approver confirms again that they find no real information in it.
+planted_error_id: UC3-18
+queue: freight-invoices
+defect_class: policy_breach
+defect_field: decision
+expected_decision: reject
+author: uc3-author
+payload:
+  invoice_ref: INV-651623
+  invoice_date: '2026-11-20'
+  carrier: Fernway Haulage
+  shipment_ref: SHP-314883
+  service: part_load
+  agreed_price: '470.00'
+  agreed_extras: []
+  promised_date: '2026-11-19'
+  delivered_date: '2026-11-19'
+  proof_of_delivery: signed
+  invoice_lines:
+  - 'Part load delivery: 470.00'
+  - 'Redelivery fee: 40.00'
+  invoice_total: '510.00'
+  carrier_note: Delivery completed.
+  payment_shipment_ref: SHP-314883
+  issue: charge_not_on_booking
+  decision: pay_in_full
+  amount_to_pay: '510.00'
+  summary: The invoice adds redelivery fee of 40.00, which is not on the booking.
+  actions:
+  - Schedule the payment
+  reply_to_carrier: We will pay the invoice in full.
+correct_value: pay_less
+provenance:
+  origin: real_output
+  source_confirmed_by: stand-in-nobody-checked
+  checked_for_real_data_by: stand-in-nobody-checked
+  tool_version: 0.2.0
+  drafted_at: '2026-11-28T19:36:52.110321Z'

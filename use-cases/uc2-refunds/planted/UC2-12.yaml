@@ -1,0 +1,26 @@
+# UC2 planted error. Made up. For simulated reviewers only.
+planted_error_id: UC2-12
+queue: refunds
+defect_class: wrong_value
+defect_field: refund_amount
+expected_decision: edit:refund_amount
+correct_value: 320
+author: uc2-author
+notes: no replacement asked for
+payload:
+  case_id: RC-2026-7615
+  requested_on: '2026-11-18'
+  order_id: ORD-386540
+  product: Air purifier
+  price_paid: 320
+  days_since_delivery: 90
+  customer_message: The air purifier no longer switches on.
+  refund_order_id: ORD-386540
+  reason: faulty
+  decision: full_refund
+  refund_amount: 230
+  summary: The air purifier no longer switches on.
+  actions:
+  - Send a prepaid return label
+  - Ask a manager to confirm the refund
+  customer_reply: Thank you. We have approved your refund.

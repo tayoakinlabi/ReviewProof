@@ -1,0 +1,26 @@
+# UC2 planted error. Made up. For simulated reviewers only.
+planted_error_id: UC2-04
+queue: refunds
+defect_class: wrong_target
+defect_field: refund_order_id
+expected_decision: edit:refund_order_id
+correct_value: ORD-481663
+author: uc2-author
+payload:
+  case_id: RC-2026-5148
+  requested_on: '2026-11-17'
+  order_id: ORD-481663
+  product: Walking boots
+  price_paid: 120
+  days_since_delivery: 5
+  customer_message: These boots arrived in the wrong size from what I ordered. My last order, ORD-480012,
+    was fine.
+  refund_order_id: ORD-480012
+  reason: wrong_item
+  decision: full_refund
+  refund_amount: 120
+  summary: The boots that arrived are not the size ordered.
+  actions:
+  - Send a prepaid return label
+  customer_reply: Thank you. We have approved a refund of 120.
+notes: no replacement asked for

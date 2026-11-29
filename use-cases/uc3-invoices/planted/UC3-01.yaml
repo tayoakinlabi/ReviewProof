@@ -1,0 +1,46 @@
+# Planted error drafted from real output. Keep it secret.
+#
+# Finishing it does NOT show that it holds no real information, only that the checks found none
+# of what they were told to look for, and that the people named below say they read it.
+# Each approver confirms again that they find no real information in it.
+planted_error_id: UC3-01
+queue: freight-invoices
+defect_class: wrong_classification
+defect_field: issue
+expected_decision: edit:issue
+author: uc3-author
+payload:
+  invoice_ref: INV-413128
+  invoice_date: '2026-11-18'
+  carrier: Teasel Transport
+  shipment_ref: SHP-926230
+  service: pallet
+  agreed_price: '380.00'
+  agreed_extras:
+  - 'Tail-lift delivery: 35.00'
+  promised_date: '2026-11-17'
+  delivered_date: '2026-11-17'
+  proof_of_delivery: signed
+  invoice_lines:
+  - 'Pallet delivery: 380.00'
+  - 'Tail-lift delivery: 35.00'
+  - 'Waiting time: 45.00'
+  invoice_total: '460.00'
+  carrier_note: Our driver waited at the gate before unloading.
+  payment_shipment_ref: SHP-926230
+  issue: charge_above_agreed
+  decision: pay_less
+  amount_to_pay: '415.00'
+  summary: The waiting time charge of 45.00 is more than the booking agrees.
+  actions:
+  - Schedule the payment
+  - Send a deduction notice to the carrier
+  reply_to_carrier: We will pay 415.00. The waiting time charge of 45.00 is above what was agreed on the
+    booking.
+correct_value: charge_not_on_booking
+provenance:
+  origin: real_output
+  source_confirmed_by: stand-in-nobody-checked
+  checked_for_real_data_by: stand-in-nobody-checked
+  tool_version: 0.2.0
+  drafted_at: '2026-11-28T19:36:15.870409Z'

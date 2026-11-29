@@ -1,0 +1,24 @@
+# UC1 planted error. Made up. For simulated reviewers only.
+planted_error_id: UC1-15
+queue: work-orders
+defect_class: unsupported_claim
+defect_field: problem_summary
+expected_decision: edit:problem_summary
+correct_value: The bedroom light does not work.
+author: uc1-author
+notes: no water leak
+payload:
+  request_id: MR-2026-1366
+  received_on: '2026-11-18'
+  tenant_unit: 2A
+  request_text: The light in my bedroom does not work.
+  work_unit: 2A
+  problem_summary: A blown fuse has stopped the bedroom light working.
+  category: electrical
+  priority: routine
+  trade: electrician
+  respond_within_hours: 120
+  entry_notice_hours: 24
+  actions:
+  - Book an electrician
+  tenant_reply: Thank you. An electrician will visit within 120 hours.

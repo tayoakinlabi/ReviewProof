@@ -1,0 +1,27 @@
+# UC2 planted error. Made up. For simulated reviewers only.
+planted_error_id: UC2-09
+queue: refunds
+defect_class: omission
+defect_field: actions
+expected_decision: edit:actions
+correct_value:
+- Send a prepaid return label
+- Ask a manager to confirm the refund
+author: uc2-author
+notes: no replacement asked for
+payload:
+  case_id: RC-2026-1743
+  requested_on: '2026-11-17'
+  order_id: ORD-337915
+  product: Soundbar
+  price_paid: 240
+  days_since_delivery: 80
+  customer_message: The soundbar has stopped making any sound.
+  refund_order_id: ORD-337915
+  reason: faulty
+  decision: full_refund
+  refund_amount: 240
+  summary: The soundbar no longer makes any sound.
+  actions:
+  - Ask a manager to confirm the refund
+  customer_reply: Thank you. We have approved a refund of 240.

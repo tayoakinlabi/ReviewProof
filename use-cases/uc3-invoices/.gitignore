@@ -1,0 +1,11 @@
+.venv/
+runs/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm

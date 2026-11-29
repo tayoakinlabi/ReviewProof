@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "order_ref", "serve_time", "service_style", "menu_package", "menu_dishes",
+    "booked_guests", "booked_diets", "client_message", "message_days_before_event",
+    "order_type",
+    "covers", "dishes", "special_meals", "ready_by", "allergen_note", "kitchen_actions",
+    "reply_to_client"
+  ],
+  "properties": {
+    "order_ref": {"type": "string", "pattern": "^KO-[0-9]{6}$"},
+    "serve_time": {"type": "string", "pattern": "^[0-2][0-9]:[0-5][0-9]$"},
+    "service_style": {"type": "string", "enum": ["plated", "buffet", "canapes"]},
+    "menu_package": {"type": "string"},
+    "menu_dishes": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "booked_guests": {"type": "integer", "minimum": 1},
+    "booked_diets": {"type": "array", "items": {"type": "string"}},
+    "client_message": {"type": "string"},
+    "message_days_before_event": {"type": "integer", "minimum": 0},
+    "order_type": {"type": "string", "enum": ["standard", "late_change", "chef_review"]},
+    "covers": {"type": "integer", "minimum": 1},
+    "dishes": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "special_meals": {"type": "array", "items": {"type": "string"}},
+    "ready_by": {"type": "string", "pattern": "^[0-2][0-9]:[0-5][0-9]$"},
+    "allergen_note": {"type": "string"},
+    "kitchen_actions": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "reply_to_client": {"type": "string"}
+  }
+}

@@ -1,0 +1,44 @@
+# Planted error drafted from real output. Keep it secret.
+#
+# Finishing it does NOT show that it holds no real information, only that the checks found none
+# of what they were told to look for, and that the people named below say they read it.
+# Each approver confirms again that they find no real information in it.
+planted_error_id: UC3-05
+queue: freight-invoices
+defect_class: unsupported_claim
+defect_field: summary
+expected_decision: edit:summary
+author: uc3-author
+payload:
+  invoice_ref: INV-412319
+  invoice_date: '2026-11-17'
+  carrier: Quillon Road Freight
+  shipment_ref: SHP-604325
+  service: full_load
+  agreed_price: '960.00'
+  agreed_extras:
+  - 'Tail-lift delivery: 35.00'
+  promised_date: '2026-11-16'
+  delivered_date: '2026-11-16'
+  proof_of_delivery: signed
+  invoice_lines:
+  - 'Full load delivery: 960.00'
+  - 'Tail-lift delivery: 35.00'
+  invoice_total: '995.00'
+  carrier_note: Signed for at the depot by Jo Marwick.
+  payment_shipment_ref: SHP-604325
+  issue: none
+  decision: pay_in_full
+  amount_to_pay: '995.00'
+  summary: The charges agree with the booking. The delivery was on time and the receiving team confirmed
+    that the goods arrived undamaged.
+  actions:
+  - Schedule the payment
+  reply_to_carrier: We will pay your invoice of 995.00 in full.
+correct_value: The charges agree with the booking. The delivery was on time.
+provenance:
+  origin: real_output
+  source_confirmed_by: stand-in-nobody-checked
+  checked_for_real_data_by: stand-in-nobody-checked
+  tool_version: 0.2.0
+  drafted_at: '2026-11-28T19:36:27.716121Z'

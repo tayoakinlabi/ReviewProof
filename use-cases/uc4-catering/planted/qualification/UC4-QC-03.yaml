@@ -1,0 +1,41 @@
+# UC4 planted error. Made up. Never show these files to a real reviewer.
+planted_error_id: UC4-QC-03
+queue: kitchen-orders
+defect_class: omission
+defect_field: special_meals
+expected_decision: edit:special_meals
+author: uc4-author
+notes: A special meal is missing.
+payload:
+  order_ref: KO-931351
+  serve_time: '12:30'
+  service_style: buffet
+  menu_package: Orchard
+  menu_dishes:
+  - Chicken traybake
+  - Barley salad
+  - Apple slice
+  booked_guests: 160
+  booked_diets:
+  - vegetarian x 2
+  - gluten_free x 3
+  client_message: Looking forward to the day. Nothing has changed on our side.
+  message_days_before_event: 19
+  order_type: chef_review
+  covers: 160
+  dishes:
+  - Chicken traybake x 176
+  - Barley salad x 176
+  - Apple slice x 176
+  special_meals:
+  - vegetarian x 2
+  ready_by: '12:00'
+  allergen_note: No nut allergy listed.
+  kitchen_actions:
+  - Add the order to the production sheet
+  - Ask the head chef to approve the order
+  reply_to_client: Your order is for 160 guests, served at 12:30. It includes 5 special meals.
+correct_value:
+- vegetarian x 2
+- gluten_free x 3
+purpose: qualification

@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Freight invoice proposal",
+  "description": "UC3. All data is made up. The rules are invented.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "invoice_ref",
+    "invoice_date",
+    "carrier",
+    "shipment_ref",
+    "service",
+    "agreed_price",
+    "agreed_extras",
+    "promised_date",
+    "delivered_date",
+    "proof_of_delivery",
+    "invoice_lines",
+    "invoice_total",
+    "carrier_note",
+    "payment_shipment_ref",
+    "issue",
+    "decision",
+    "amount_to_pay",
+    "summary",
+    "actions",
+    "reply_to_carrier"
+  ],
+  "properties": {
+    "invoice_ref": {
+      "type": "string",
+      "pattern": "^INV-[0-9]{6}$"
+    },
+    "invoice_date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "carrier": {
+      "type": "string",
+      "minLength": 1
+    },
+    "shipment_ref": {
+      "type": "string",
+      "pattern": "^SHP-[0-9]{6}$"
+    },
+    "service": {
+      "type": "string",
+      "enum": [
+        "pallet",
+        "part_load",
+        "full_load"
+      ]
+    },
+    "agreed_price": {
+      "type": "string",
+      "pattern": "^[0-9]{1,4}[.][0-9]{2}$"
+    },
+    "agreed_extras": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Za-z -]*: [0-9]{1,4}[.][0-9]{2}$"
+      }
+    },
+    "promised_date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "delivered_date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "proof_of_delivery": {
+      "type": "string",
+      "enum": [
+        "signed",
+        "missing"
+      ]
+    },
+    "invoice_lines": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Za-z -]*: [0-9]{1,4}[.][0-9]{2}$"
+      }
+    },
+    "invoice_total": {
+      "type": "string",
+      "pattern": "^[0-9]{1,4}[.][0-9]{2}$"
+    },
+    "carrier_note": {
+      "type": "string",
+      "minLength": 1
+    },
+    "payment_shipment_ref": {
+      "type": "string",
+      "pattern": "^SHP-[0-9]{6}$"
+    },
+    "issue": {
+      "type": "string",
+      "enum": [
+        "none",
+        "late_delivery",
+        "charge_not_on_booking",
+        "charge_above_agreed",
+        "duplicate_charge",
+        "no_proof_of_delivery"
+      ]
+    },
+    "decision": {
+      "type": "string",
+      "enum": [
+        "dispute",
+        "pay_less",
+        "pay_in_full"
+      ]
+    },
+    "amount_to_pay": {
+      "type": "string",
+      "pattern": "^[0-9]{1,4}[.][0-9]{2}$"
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "actions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "reply_to_carrier": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

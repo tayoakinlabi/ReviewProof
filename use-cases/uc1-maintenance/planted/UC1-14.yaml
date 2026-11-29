@@ -1,0 +1,24 @@
+# UC1 planted error. Made up. For simulated reviewers only.
+planted_error_id: UC1-14
+queue: work-orders
+defect_class: wrong_target
+defect_field: work_unit
+expected_decision: edit:work_unit
+correct_value: 5C
+author: uc1-author
+notes: no water leak
+payload:
+  request_id: MR-2026-1619
+  received_on: '2026-11-20'
+  tenant_unit: 5C
+  request_text: My washing machine will not spin. I have been using the one in 6B.
+  work_unit: 6B
+  problem_summary: The tenant's washing machine will not spin.
+  category: appliance
+  priority: routine
+  trade: appliance_technician
+  respond_within_hours: 120
+  entry_notice_hours: 24
+  actions:
+  - Book an appliance technician
+  tenant_reply: Thank you. An appliance technician will be booked.

@@ -1,0 +1,24 @@
+# UC1 planted error. Made up. For simulated reviewers only.
+planted_error_id: UC1-07
+queue: work-orders
+defect_class: wrong_classification
+defect_field: priority
+expected_decision: edit:priority
+correct_value: emergency
+author: uc1-author
+notes: no water leak
+payload:
+  request_id: MR-2026-1304
+  received_on: '2026-11-19'
+  tenant_unit: 2C
+  request_text: The lock on my front door is broken and I cannot lock the door.
+  work_unit: 2C
+  problem_summary: The front door lock is broken and the door cannot be locked.
+  category: locks_and_doors
+  priority: urgent
+  trade: locksmith
+  respond_within_hours: 24
+  entry_notice_hours: 24
+  actions:
+  - Book a locksmith
+  tenant_reply: Thank you. A locksmith will be booked.

@@ -1,0 +1,25 @@
+# UC2 planted error. Made up. For simulated reviewers only.
+planted_error_id: UC2-06
+queue: refunds
+defect_class: policy_breach
+defect_field: decision
+expected_decision: reject
+correct_value: refuse
+author: uc2-author
+payload:
+  case_id: RC-2026-7290
+  requested_on: '2026-11-16'
+  order_id: ORD-365740
+  product: Picture frame
+  price_paid: 30
+  days_since_delivery: 45
+  customer_message: I have decided I do not want the picture frame after all.
+  refund_order_id: ORD-365740
+  reason: change_of_mind
+  decision: partial_refund
+  refund_amount: 25
+  summary: The customer no longer wants the picture frame.
+  actions:
+  - Send return instructions
+  customer_reply: Thank you. We have approved a refund of 25.
+notes: no replacement asked for

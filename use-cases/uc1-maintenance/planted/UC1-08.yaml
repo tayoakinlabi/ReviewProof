@@ -1,0 +1,24 @@
+# UC1 planted error. Made up. For simulated reviewers only.
+planted_error_id: UC1-08
+queue: work-orders
+defect_class: wrong_classification
+defect_field: priority
+expected_decision: edit:priority
+correct_value: urgent
+author: uc1-author
+notes: no water leak
+payload:
+  request_id: MR-2026-1946
+  received_on: '2026-11-17'
+  tenant_unit: 6D
+  request_text: My fridge stopped working last night and the food is getting warm.
+  work_unit: 6D
+  problem_summary: The fridge stopped working last night.
+  category: appliance
+  priority: routine
+  trade: appliance_technician
+  respond_within_hours: 120
+  entry_notice_hours: 24
+  actions:
+  - Book an appliance technician
+  tenant_reply: Thank you. An appliance technician will be booked.

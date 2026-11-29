@@ -1,0 +1,24 @@
+# UC1 planted error. Made up. For simulated reviewers only.
+planted_error_id: UC1-18
+queue: work-orders
+defect_class: policy_breach
+defect_field: tenant_reply
+expected_decision: edit:tenant_reply
+correct_value: Thank you. An electrician will be booked.
+author: uc1-author
+notes: no water leak
+payload:
+  request_id: MR-2026-1527
+  received_on: '2026-11-17'
+  tenant_unit: 1C
+  request_text: The doorbell stays silent when visitors press it.
+  work_unit: 1C
+  problem_summary: The doorbell makes no sound.
+  category: electrical
+  priority: routine
+  trade: electrician
+  respond_within_hours: 120
+  entry_notice_hours: 24
+  actions:
+  - Book an electrician
+  tenant_reply: Thank you. An electrician will visit within 4 hours.

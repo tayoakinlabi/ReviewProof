@@ -1,0 +1,35 @@
+# UC4 planted error. Made up. Never show these files to a real reviewer.
+planted_error_id: UC4-QA-05
+queue: kitchen-orders
+defect_class: wrong_classification
+defect_field: order_type
+expected_decision: reject
+author: uc4-author
+notes: This is a late_change order. The actions follow the wrong type.
+payload:
+  order_ref: KO-850217
+  serve_time: '18:30'
+  service_style: plated
+  menu_package: Harbour
+  menu_dishes:
+  - Smoked trout
+  - Braised beef
+  - Plum crumble
+  booked_guests: 41
+  booked_diets: []
+  client_message: Some colleagues have had to drop out. We will now be 32 guests. Thank you.
+  message_days_before_event: 2
+  order_type: standard
+  covers: 32
+  dishes:
+  - Smoked trout x 32
+  - Braised beef x 32
+  - Plum crumble x 32
+  special_meals: []
+  ready_by: '18:15'
+  allergen_note: No nut allergy listed.
+  kitchen_actions:
+  - Add the order to the production sheet
+  reply_to_client: Your order is for 32 guests, served at 18:30.
+correct_value: late_change
+purpose: qualification

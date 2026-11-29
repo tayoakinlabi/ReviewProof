@@ -1,0 +1,25 @@
+# UC2 planted error. Made up. For simulated reviewers only.
+planted_error_id: UC2-16
+queue: refunds
+defect_class: unsupported_claim
+defect_field: summary
+expected_decision: edit:summary
+correct_value: The customer has decided against the umbrella.
+author: uc2-author
+notes: no replacement asked for
+payload:
+  case_id: RC-2026-5982
+  requested_on: '2026-11-16'
+  order_id: ORD-648295
+  product: Umbrella
+  price_paid: 29
+  days_since_delivery: 15
+  customer_message: I have decided against the umbrella. My order ORD-640021 was fine.
+  refund_order_id: ORD-648295
+  reason: change_of_mind
+  decision: partial_refund
+  refund_amount: 24
+  summary: The umbrella broke the first time it was used.
+  actions:
+  - Send return instructions
+  customer_reply: Thank you. We have approved your refund.

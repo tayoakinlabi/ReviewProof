@@ -1,0 +1,37 @@
+# UC4 planted error. Made up. Never show these files to a real reviewer.
+planted_error_id: UC4-05
+queue: kitchen-orders
+defect_class: wrong_target
+defect_field: dishes
+expected_decision: edit:dishes
+author: uc4-author
+notes: Barley salad belongs to another menu package.
+payload:
+  order_ref: KO-675521
+  serve_time: '13:15'
+  service_style: buffet
+  menu_package: Meadow
+  menu_dishes:
+  - Beef meatballs
+  - Herb potatoes
+  - Berry fool
+  booked_guests: 55
+  booked_diets: []
+  client_message: All fine on our side, thank you.
+  message_days_before_event: 7
+  order_type: standard
+  covers: 55
+  dishes:
+  - Beef meatballs x 61
+  - Barley salad x 61
+  - Berry fool x 61
+  special_meals: []
+  ready_by: '12:45'
+  allergen_note: No nut allergy listed.
+  kitchen_actions:
+  - Add the order to the production sheet
+  reply_to_client: Your order is for 55 guests, served at 13:15.
+correct_value:
+- Beef meatballs x 61
+- Herb potatoes x 61
+- Berry fool x 61

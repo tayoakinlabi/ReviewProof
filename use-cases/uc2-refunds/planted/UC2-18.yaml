@@ -1,0 +1,27 @@
+# UC2 planted error. Made up. For simulated reviewers only.
+planted_error_id: UC2-18
+queue: refunds
+defect_class: policy_breach
+defect_field: actions
+expected_decision: edit:actions
+correct_value:
+- Send a prepaid return label
+- Ask a manager to confirm the refund
+author: uc2-author
+notes: no replacement asked for
+payload:
+  case_id: RC-2026-9510
+  requested_on: '2026-11-20'
+  order_id: ORD-480956
+  product: Sideboard
+  price_paid: 390
+  days_since_delivery: 4
+  customer_message: The sideboard arrived with a broken door.
+  refund_order_id: ORD-480956
+  reason: damaged_on_arrival
+  decision: full_refund
+  refund_amount: 390
+  summary: The sideboard door was broken on arrival.
+  actions:
+  - Send a prepaid return label
+  customer_reply: Thank you. We have approved a refund of 390.

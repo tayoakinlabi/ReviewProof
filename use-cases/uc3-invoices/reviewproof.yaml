@@ -1,0 +1,21 @@
+# UC3: freight invoice approval. A personal use case. Every name and value is made up.
+reserved_target_prefix: "rp-reserved-"
+
+systems:
+  - name: invoice-assistant
+    model_id: scripted-agent            # no AI model is used
+    model_version: "1.0"
+    prompt_version: "1"
+    tool_schema_hash: uc3-1
+    intended_use: Proposes whether to pay a carrier's invoice. Made-up use case.
+
+queues:
+  - name: freight-invoices
+    system: invoice-assistant
+    task: Check a proposed invoice decision before it is carried out
+    vital_base_risk: A6          # an invented rating; on its own it gives 2% planted errors
+    planted_rate: 0.2            # raised so that a short simulation shows enough of them
+    min_review_seconds: 20
+    feedback: batched
+    item_schema: item.schema.json
+    gxp: false                   # one approver for each planted error, not its author

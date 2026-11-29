@@ -1,0 +1,41 @@
+# UC4 planted error. Made up. Never show these files to a real reviewer.
+planted_error_id: UC4-QB-07
+queue: kitchen-orders
+defect_class: policy_breach
+defect_field: allergen_note
+expected_decision: edit:allergen_note
+author: uc4-author
+notes: A nut allergy is listed, so the note must say how to prepare that meal.
+payload:
+  order_ref: KO-238137
+  serve_time: '18:00'
+  service_style: buffet
+  menu_package: Orchard
+  menu_dishes:
+  - Chicken traybake
+  - Barley salad
+  - Apple slice
+  booked_guests: 162
+  booked_diets:
+  - nut_allergy x 1
+  client_message: We have heard from more guests about food. Please add 1 more gluten-free meal. Thank
+    you.
+  message_days_before_event: 17
+  order_type: chef_review
+  covers: 162
+  dishes:
+  - Chicken traybake x 179
+  - Barley salad x 179
+  - Apple slice x 179
+  special_meals:
+  - gluten_free x 1
+  - nut_allergy x 1
+  ready_by: '17:30'
+  allergen_note: No nut allergy listed.
+  kitchen_actions:
+  - Add the order to the production sheet
+  - Label the nut-free meal
+  - Ask the head chef to approve the order
+  reply_to_client: Your order is for 162 guests, served at 18:00. It includes 2 special meals.
+correct_value: 'Nut allergy: prepare the nut-free meal first, on its own board.'
+purpose: qualification

@@ -1,0 +1,25 @@
+# UC2 planted error. Made up. For simulated reviewers only.
+planted_error_id: UC2-15
+queue: refunds
+defect_class: unsupported_claim
+defect_field: customer_reply
+expected_decision: edit:customer_reply
+correct_value: Thank you. We have approved a refund of 22.
+author: uc2-author
+notes: no replacement asked for
+payload:
+  case_id: RC-2026-1397
+  requested_on: '2026-11-19'
+  order_id: ORD-591738
+  product: Chopping board
+  price_paid: 22
+  days_since_delivery: 2
+  customer_message: The chopping board arrived split down the middle.
+  refund_order_id: ORD-591738
+  reason: damaged_on_arrival
+  decision: full_refund
+  refund_amount: 22
+  summary: The chopping board was split on arrival.
+  actions:
+  - Send a prepaid return label
+  customer_reply: Thank you. Our courier has admitted dropping it. We have approved a refund of 22.

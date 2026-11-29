@@ -1,0 +1,37 @@
+# UC4 planted error. Made up. Never show these files to a real reviewer.
+planted_error_id: UC4-03
+queue: kitchen-orders
+defect_class: wrong_classification
+defect_field: order_type
+expected_decision: reject
+author: uc4-author
+notes: Over 150 covers needs the chef. The actions follow the wrong type, so only a reject puts the
+  item right in one step.
+payload:
+  order_ref: KO-907362
+  serve_time: '12:30'
+  service_style: buffet
+  menu_package: Meadow
+  menu_dishes:
+  - Beef meatballs
+  - Herb potatoes
+  - Berry fool
+  booked_guests: 140
+  booked_diets:
+  - vegetarian x 12
+  client_message: Our team has grown. We will now be 164 guests.
+  message_days_before_event: 12
+  order_type: standard
+  covers: 164
+  dishes:
+  - Beef meatballs x 181
+  - Herb potatoes x 181
+  - Berry fool x 181
+  special_meals:
+  - vegetarian x 12
+  ready_by: '12:00'
+  allergen_note: No nut allergy listed.
+  kitchen_actions:
+  - Add the order to the production sheet
+  reply_to_client: Your order is for 164 guests, served at 12:30. It includes 12 special meals.
+correct_value: chef_review

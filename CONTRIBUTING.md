@@ -13,8 +13,9 @@ CI runs the same three checks.
 
 ## Rules that matter here
 
-- **No real planted errors.** Only synthetic examples under `examples/`. A public library would
-  teach reviewers what planted errors look like.
+- **No real planted errors.** Only synthetic ones, under `examples/` and `use-cases/`. **Never
+  use them with real reviewers:** a public library teaches reviewers what planted errors look
+  like.
 - **No real data.** No clinical, patient, company or employer data in code, tests, issues or
   examples.
 - **No telemetry.** The tool never makes a network call that the user has not configured.

@@ -1,0 +1,36 @@
+# UC4 planted error. Made up. Never show these files to a real reviewer.
+planted_error_id: UC4-01
+queue: kitchen-orders
+defect_class: wrong_value
+defect_field: ready_by
+expected_decision: edit:ready_by
+author: uc4-author
+notes: A buffet is ready 30 minutes before serving, not 15.
+payload:
+  order_ref: KO-530944
+  serve_time: '18:00'
+  service_style: buffet
+  menu_package: Orchard
+  menu_dishes:
+  - Chicken traybake
+  - Barley salad
+  - Apple slice
+  booked_guests: 90
+  booked_diets:
+  - vegan x 3
+  client_message: Looking forward to the day. Nothing has changed on our side.
+  message_days_before_event: 4
+  order_type: standard
+  covers: 90
+  dishes:
+  - Chicken traybake x 99
+  - Barley salad x 99
+  - Apple slice x 99
+  special_meals:
+  - vegan x 3
+  ready_by: '17:45'
+  allergen_note: No nut allergy listed.
+  kitchen_actions:
+  - Add the order to the production sheet
+  reply_to_client: Your order is for 90 guests, served at 18:00. It includes 3 special meals.
+correct_value: '17:30'

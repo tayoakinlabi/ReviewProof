@@ -1,0 +1,2 @@
+reviewproof[pydantic-ai]==0.3.0
+pydantic-ai-slim==2.76.0

@@ -1,0 +1,40 @@
+# UC4 planted error. Made up. Never show these files to a real reviewer.
+planted_error_id: UC4-QD-02
+queue: kitchen-orders
+defect_class: wrong_value
+defect_field: dishes
+expected_decision: edit:dishes
+author: uc4-author
+notes: The quantities break the rule for the style.
+payload:
+  order_ref: KO-417784
+  serve_time: '19:00'
+  service_style: canapes
+  menu_package: Lantern
+  menu_dishes:
+  - Cheese puff
+  - Beetroot bite
+  booked_guests: 87
+  booked_diets:
+  - gluten_free x 3
+  client_message: We have heard from more guests about food. Please add 2 more vegetarian meals. Thank
+    you.
+  message_days_before_event: 1
+  order_type: late_change
+  covers: 87
+  dishes:
+  - Cheese puff x 174
+  - Beetroot bite x 174
+  special_meals:
+  - vegetarian x 2
+  - gluten_free x 3
+  ready_by: '18:15'
+  allergen_note: No nut allergy listed.
+  kitchen_actions:
+  - Add the order to the production sheet
+  - Tell the shift lead about the change
+  reply_to_client: Your order is for 87 guests, served at 19:00. It includes 5 special meals.
+correct_value:
+- Cheese puff x 261
+- Beetroot bite x 261
+purpose: qualification

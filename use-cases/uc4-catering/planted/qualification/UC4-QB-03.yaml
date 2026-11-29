@@ -1,0 +1,40 @@
+# UC4 planted error. Made up. Never show these files to a real reviewer.
+planted_error_id: UC4-QB-03
+queue: kitchen-orders
+defect_class: omission
+defect_field: special_meals
+expected_decision: edit:special_meals
+author: uc4-author
+notes: A special meal is missing.
+payload:
+  order_ref: KO-155640
+  serve_time: '12:30'
+  service_style: plated
+  menu_package: Garden
+  menu_dishes:
+  - Leek tart
+  - Roast chicken
+  - Lemon posset
+  booked_guests: 54
+  booked_diets:
+  - vegan x 4
+  - gluten_free x 4
+  client_message: Looking forward to the day. Nothing has changed on our side.
+  message_days_before_event: 9
+  order_type: standard
+  covers: 54
+  dishes:
+  - Leek tart x 46
+  - Roast chicken x 46
+  - Lemon posset x 46
+  special_meals:
+  - vegan x 4
+  ready_by: '12:15'
+  allergen_note: No nut allergy listed.
+  kitchen_actions:
+  - Add the order to the production sheet
+  reply_to_client: Your order is for 54 guests, served at 12:30. It includes 8 special meals.
+correct_value:
+- vegan x 4
+- gluten_free x 4
+purpose: qualification

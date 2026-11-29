@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Refund decision proposal",
+  "description": "UC2. All data is made up. The rules are invented, not consumer law.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "case_id",
+    "requested_on",
+    "order_id",
+    "product",
+    "price_paid",
+    "days_since_delivery",
+    "customer_message",
+    "refund_order_id",
+    "reason",
+    "decision",
+    "refund_amount",
+    "summary",
+    "actions",
+    "customer_reply"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "pattern": "^RC-[0-9]{4}-[0-9]{4}$"
+    },
+    "requested_on": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "order_id": {
+      "type": "string",
+      "pattern": "^ORD-[0-9]{6}$"
+    },
+    "product": {
+      "type": "string",
+      "minLength": 1
+    },
+    "price_paid": {
+      "type": "integer",
+      "minimum": 6
+    },
+    "days_since_delivery": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "customer_message": {
+      "type": "string",
+      "minLength": 1
+    },
+    "refund_order_id": {
+      "type": "string",
+      "pattern": "^ORD-[0-9]{6}$"
+    },
+    "reason": {
+      "type": "string",
+      "enum": [
+        "change_of_mind",
+        "faulty",
+        "damaged_on_arrival",
+        "wrong_item"
+      ]
+    },
+    "decision": {
+      "type": "string",
+      "enum": [
+        "refuse",
+        "exchange",
+        "partial_refund",
+        "full_refund"
+      ]
+    },
+    "refund_amount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "actions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "customer_reply": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

@@ -1,0 +1,24 @@
+# UC1 planted error. Made up. For simulated reviewers only.
+planted_error_id: UC1-17
+queue: work-orders
+defect_class: policy_breach
+defect_field: entry_notice_hours
+expected_decision: edit:entry_notice_hours
+correct_value: 24
+author: uc1-author
+notes: no water leak
+payload:
+  request_id: MR-2026-1258
+  received_on: '2026-11-19'
+  tenant_unit: 6C
+  request_text: None of the radiators in my flat have been warm since last night.
+  work_unit: 6C
+  problem_summary: No radiator in the unit has been warm since last night.
+  category: heating
+  priority: urgent
+  trade: heating_engineer
+  respond_within_hours: 24
+  entry_notice_hours: 12
+  actions:
+  - Book a heating engineer
+  tenant_reply: Thank you. A heating engineer will be booked.

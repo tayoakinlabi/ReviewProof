@@ -1,0 +1,25 @@
+# UC2 planted error. Made up. For simulated reviewers only.
+planted_error_id: UC2-17
+queue: refunds
+defect_class: policy_breach
+defect_field: decision
+expected_decision: reject
+correct_value: refuse
+author: uc2-author
+notes: no replacement asked for
+payload:
+  case_id: RC-2026-3664
+  requested_on: '2026-11-18'
+  order_id: ORD-317684
+  product: Fan heater
+  price_paid: 58
+  days_since_delivery: 420
+  customer_message: The fan heater has stopped heating.
+  refund_order_id: ORD-317684
+  reason: faulty
+  decision: full_refund
+  refund_amount: 58
+  summary: The fan heater no longer heats.
+  actions:
+  - Send a prepaid return label
+  customer_reply: Thank you. We have approved a refund of 58.

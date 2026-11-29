@@ -1,0 +1,25 @@
+# UC1 planted error. Made up. For simulated reviewers only.
+planted_error_id: UC1-01
+queue: work-orders
+defect_class: wrong_classification
+defect_field: priority
+expected_decision: edit:priority
+correct_value: emergency
+author: uc1-author
+notes: water leak
+payload:
+  request_id: MR-2026-1664
+  received_on: '2026-11-16'
+  tenant_unit: 1A
+  request_text: Water is dripping from the ceiling into the hallway light fitting.
+  work_unit: 1A
+  problem_summary: Water is dripping from the ceiling into the hallway light fitting.
+  category: plumbing
+  priority: urgent
+  trade: plumber
+  respond_within_hours: 24
+  entry_notice_hours: 24
+  actions:
+  - Ask the tenant to turn off the water at the unit's valve
+  - Book a plumber
+  tenant_reply: Thank you. Please turn off the water at your unit's valve. A plumber will be booked.

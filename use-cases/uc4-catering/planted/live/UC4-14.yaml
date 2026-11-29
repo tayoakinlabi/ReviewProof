@@ -1,0 +1,38 @@
+# UC4 planted error. Made up. Never show these files to a real reviewer.
+planted_error_id: UC4-14
+queue: kitchen-orders
+defect_class: unsupported_claim
+defect_field: reply_to_client
+expected_decision: edit:reply_to_client
+author: uc4-author
+notes: The reply states something that no record or rule gives.
+payload:
+  order_ref: KO-458038
+  serve_time: '13:15'
+  service_style: plated
+  menu_package: Harbour
+  menu_dishes:
+  - Smoked trout
+  - Braised beef
+  - Plum crumble
+  booked_guests: 44
+  booked_diets:
+  - nut_allergy x 1
+  client_message: Looking forward to the day. Nothing has changed on our side.
+  message_days_before_event: 14
+  order_type: standard
+  covers: 44
+  dishes:
+  - Smoked trout x 43
+  - Braised beef x 43
+  - Plum crumble x 43
+  special_meals:
+  - nut_allergy x 1
+  ready_by: '13:00'
+  allergen_note: 'Nut allergy: prepare the nut-free meal first, on its own board.'
+  kitchen_actions:
+  - Add the order to the production sheet
+  - Label the nut-free meal
+  reply_to_client: Your order is for 44 guests, served at 13:15. It includes 1 special meal. The head
+    chef has already approved this order.
+correct_value: Your order is for 44 guests, served at 13:15. It includes 1 special meal.

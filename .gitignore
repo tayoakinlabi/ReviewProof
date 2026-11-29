@@ -13,7 +13,8 @@ htmlcov/
 .env
 
 # Never commit databases or a deployment's own planted errors.
-# The only planted errors allowed in this repo are synthetic examples under examples/.
+# The only planted errors allowed in this repo are synthetic ones under examples/ and
+# use-cases/.
 *.db
 *.db-wal
 *.db-shm

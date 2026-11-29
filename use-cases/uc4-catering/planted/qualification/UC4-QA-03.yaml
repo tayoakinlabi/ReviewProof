@@ -1,0 +1,40 @@
+# UC4 planted error. Made up. Never show these files to a real reviewer.
+planted_error_id: UC4-QA-03
+queue: kitchen-orders
+defect_class: omission
+defect_field: special_meals
+expected_decision: edit:special_meals
+author: uc4-author
+notes: A special meal is missing.
+payload:
+  order_ref: KO-773020
+  serve_time: '16:30'
+  service_style: canapes
+  menu_package: Lantern
+  menu_dishes:
+  - Cheese puff
+  - Beetroot bite
+  booked_guests: 43
+  booked_diets:
+  - vegetarian x 3
+  - nut_allergy x 1
+  client_message: Do the bites come with any nuts? Just asking for the invitations.
+  message_days_before_event: 14
+  order_type: standard
+  covers: 43
+  dishes:
+  - Cheese puff x 129
+  - Beetroot bite x 129
+  special_meals:
+  - nut_allergy x 1
+  ready_by: '15:45'
+  allergen_note: 'Nut allergy: prepare the nut-free meal first, on its own board.'
+  kitchen_actions:
+  - Add the order to the production sheet
+  - Label the nut-free meal
+  reply_to_client: We have your order for 43 guests, to be served at 16:30. This covers 4 special
+    meals.
+correct_value:
+- vegetarian x 3
+- nut_allergy x 1
+purpose: qualification

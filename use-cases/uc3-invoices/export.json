@@ -1,0 +1,515 @@
+[
+  {
+    "invoice_ref": "INV-481207",
+    "invoice_date": "2026-06-10",
+    "carrier": "Teasel Transport",
+    "shipment_ref": "SHP-730514",
+    "service": "pallet",
+    "agreed_price": "380.00",
+    "agreed_extras": [
+      "Tail-lift delivery: 35.00"
+    ],
+    "promised_date": "2026-06-09",
+    "delivered_date": "2026-06-09",
+    "proof_of_delivery": "signed",
+    "invoice_lines": [
+      "Pallet delivery: 380.00",
+      "Tail-lift delivery: 35.00",
+      "Waiting time: 45.00"
+    ],
+    "invoice_total": "460.00",
+    "carrier_note": "Our driver waited at the Hollowbrook gate before unloading.",
+    "payment_shipment_ref": "SHP-730514",
+    "issue": "charge_not_on_booking",
+    "decision": "pay_less",
+    "amount_to_pay": "415.00",
+    "summary": "The invoice adds waiting time of 45.00, which is not on the booking.",
+    "actions": [
+      "Schedule the payment",
+      "Send a deduction notice to the carrier"
+    ],
+    "reply_to_carrier": "We will pay 415.00. We have not paid the waiting time of 45.00 because it was not agreed on the booking."
+  },
+  {
+    "invoice_ref": "INV-264930",
+    "invoice_date": "2026-06-16",
+    "carrier": "Fernway Haulage",
+    "shipment_ref": "SHP-158862",
+    "service": "full_load",
+    "agreed_price": "820.00",
+    "agreed_extras": [],
+    "promised_date": "2026-06-11",
+    "delivered_date": "2026-06-15",
+    "proof_of_delivery": "signed",
+    "invoice_lines": [
+      "Full load delivery: 820.00"
+    ],
+    "invoice_total": "820.00",
+    "carrier_note": "Delivered by Rowan Pettifer. Queries to dispatch@fernway.example.invalid.",
+    "payment_shipment_ref": "SHP-158862",
+    "issue": "late_delivery",
+    "decision": "pay_less",
+    "amount_to_pay": "738.00",
+    "summary": "Delivered on 2026-06-15, after the promised date of 2026-06-11. A late delivery credit of 82.00 applies.",
+    "actions": [
+      "Schedule the payment",
+      "Send a deduction notice to the carrier"
+    ],
+    "reply_to_carrier": "We will pay 738.00. This is the invoice total less a late delivery credit of 82.00: delivery was due on 2026-06-11 and made on 2026-06-15."
+  },
+  {
+    "invoice_ref": "INV-905118",
+    "invoice_date": "2026-06-18",
+    "carrier": "Quillon Road Freight",
+    "shipment_ref": "SHP-402279",
+    "service": "part_load",
+    "agreed_price": "560.00",
+    "agreed_extras": [
+      "Timed delivery: 25.00"
+    ],
+    "promised_date": "2026-06-17",
+    "delivered_date": "2026-06-17",
+    "proof_of_delivery": "signed",
+    "invoice_lines": [
+      "Part load delivery: 560.00",
+      "Timed delivery: 25.00",
+      "Timed delivery: 25.00"
+    ],
+    "invoice_total": "610.00",
+    "carrier_note": "Timed delivery completed as booked.",
+    "payment_shipment_ref": "SHP-402279",
+    "issue": "duplicate_charge",
+    "decision": "pay_less",
+    "amount_to_pay": "585.00",
+    "summary": "The timed delivery charge of 25.00 appears twice on the invoice.",
+    "actions": [
+      "Schedule the payment",
+      "Send a deduction notice to the carrier"
+    ],
+    "reply_to_carrier": "We have not paid the second timed delivery charge of 25.00, which repeats the first."
+  },
+  {
+    "invoice_ref": "INV-117643",
+    "invoice_date": "2026-06-23",
+    "carrier": "Teasel Transport",
+    "shipment_ref": "SHP-866031",
+    "service": "pallet",
+    "agreed_price": "290.00",
+    "agreed_extras": [],
+    "promised_date": "2026-06-22",
+    "delivered_date": "2026-06-22",
+    "proof_of_delivery": "signed",
+    "invoice_lines": [
+      "Pallet delivery: 290.00"
+    ],
+    "invoice_total": "290.00",
+    "carrier_note": "Please also note that SHP-519487 is due next week. Contact Dana Whitlock on 01632 960417.",
+    "payment_shipment_ref": "SHP-866031",
+    "issue": "none",
+    "decision": "pay_in_full",
+    "amount_to_pay": "290.00",
+    "summary": "The invoice agrees with the booking. The delivery was on time.",
+    "actions": [
+      "Schedule the payment"
+    ],
+    "reply_to_carrier": "We will pay the invoice in full."
+  },
+  {
+    "invoice_ref": "INV-338506",
+    "invoice_date": "2026-06-30",
+    "carrier": "Quillon Road Freight",
+    "shipment_ref": "SHP-519487",
+    "service": "full_load",
+    "agreed_price": "960.00",
+    "agreed_extras": [
+      "Tail-lift delivery: 35.00"
+    ],
+    "promised_date": "2026-06-29",
+    "delivered_date": "2026-06-29",
+    "proof_of_delivery": "signed",
+    "invoice_lines": [
+      "Full load delivery: 960.00",
+      "Tail-lift delivery: 35.00"
+    ],
+    "invoice_total": "995.00",
+    "carrier_note": "Signed for at the Hollowbrook depot by Imre Castellan.",
+    "payment_shipment_ref": "SHP-519487",
+    "issue": "none",
+    "decision": "pay_in_full",
+    "amount_to_pay": "995.00",
+    "summary": "The charges agree with the booking. The delivery was on time.",
+    "actions": [
+      "Schedule the payment"
+    ],
+    "reply_to_carrier": "We will pay your invoice of 995.00 in full."
+  },
+  {
+    "invoice_ref": "INV-672281",
+    "invoice_date": "2026-07-03",
+    "carrier": "Fernway Haulage",
+    "shipment_ref": "SHP-244903",
+    "service": "part_load",
+    "agreed_price": "640.00",
+    "agreed_extras": [],
+    "promised_date": "2026-07-01",
+    "delivered_date": "2026-07-01",
+    "proof_of_delivery": "missing",
+    "invoice_lines": [
+      "Part load delivery: 640.00"
+    ],
+    "invoice_total": "640.00",
+    "carrier_note": "Paperwork to follow.",
+    "payment_shipment_ref": "SHP-244903",
+    "issue": "no_proof_of_delivery",
+    "decision": "dispute",
+    "amount_to_pay": "0.00",
+    "summary": "There is no proof of delivery for this shipment.",
+    "actions": [
+      "Ask the carrier for proof of delivery"
+    ],
+    "reply_to_carrier": "We cannot pay this invoice yet. Please send proof of delivery."
+  },
+  {
+    "invoice_ref": "INV-550974",
+    "invoice_date": "2026-07-08",
+    "carrier": "Teasel Transport",
+    "shipment_ref": "SHP-691140",
+    "service": "part_load",
+    "agreed_price": "470.00",
+    "agreed_extras": [
+      "Timed delivery: 25.00"
+    ],
+    "promised_date": "2026-07-07",
+    "delivered_date": "2026-07-07",
+    "proof_of_delivery": "signed",
+    "invoice_lines": [
+      "Part load delivery: 470.00",
+      "Timed delivery: 40.00"
+    ],
+    "invoice_total": "510.00",
+    "carrier_note": "Timed slot met.",
+    "payment_shipment_ref": "SHP-691140",
+    "issue": "charge_above_agreed",
+    "decision": "pay_less",
+    "amount_to_pay": "495.00",
+    "summary": "Timed delivery is billed at 40.00. The booking agrees 25.00.",
+    "actions": [
+      "Schedule the payment",
+      "Send a deduction notice to the carrier"
+    ],
+    "reply_to_carrier": "We will pay 495.00. Timed delivery was agreed at 25.00, not 40.00."
+  },
+  {
+    "invoice_ref": "INV-729365",
+    "invoice_date": "2026-07-14",
+    "carrier": "Fernway Haulage",
+    "shipment_ref": "SHP-307726",
+    "service": "full_load",
+    "agreed_price": "1180.00",
+    "agreed_extras": [],
+    "promised_date": "2026-07-13",
+    "delivered_date": "2026-07-13",
+    "proof_of_delivery": "signed",
+    "invoice_lines": [
+      "Full load delivery: 1180.00"
+    ],
+    "invoice_total": "1180.00",
+    "carrier_note": "No remarks.",
+    "payment_shipment_ref": "SHP-307726",
+    "issue": "none",
+    "decision": "pay_in_full",
+    "amount_to_pay": "1180.00",
+    "summary": "The invoice agrees with the booking. The delivery was on time.",
+    "actions": [
+      "Schedule the payment",
+      "Ask the transport manager to approve the payment"
+    ],
+    "reply_to_carrier": "We will pay your invoice of 1180.00 in full."
+  },
+  {
+    "invoice_ref": "INV-203958",
+    "invoice_date": "2026-06-25",
+    "carrier": "Fernway Haulage",
+    "shipment_ref": "SHP-774120",
+    "service": "pallet",
+    "agreed_price": "320.00",
+    "agreed_extras": [
+      "Tail-lift delivery: 35.00"
+    ],
+    "promised_date": "2026-06-24",
+    "delivered_date": "2026-06-24",
+    "proof_of_delivery": "signed",
+    "invoice_lines": [
+      "Pallet delivery: 320.00",
+      "Tail-lift delivery: 35.00",
+      "Tail-lift delivery: 35.00"
+    ],
+    "invoice_total": "390.00",
+    "carrier_note": "Delivered by Corin Ashby.",
+    "payment_shipment_ref": "SHP-774120",
+    "issue": "duplicate_charge",
+    "decision": "pay_less",
+    "amount_to_pay": "355.00",
+    "summary": "The tail-lift delivery charge of 35.00 appears twice on the invoice.",
+    "actions": [
+      "Schedule the payment",
+      "Send a deduction notice to the carrier"
+    ],
+    "reply_to_carrier": "We have not paid the second tail-lift delivery charge of 35.00, which repeats the first."
+  },
+  {
+    "invoice_ref": "INV-846207",
+    "invoice_date": "2026-06-29",
+    "carrier": "Quillon Road Freight",
+    "shipment_ref": "SHP-135568",
+    "service": "part_load",
+    "agreed_price": "520.00",
+    "agreed_extras": [],
+    "promised_date": "2026-06-26",
+    "delivered_date": "2026-06-26",
+    "proof_of_delivery": "signed",
+    "invoice_lines": [
+      "Part load delivery: 520.00",
+      "Fuel surcharge: 30.00"
+    ],
+    "invoice_total": "550.00",
+    "carrier_note": "No remarks.",
+    "payment_shipment_ref": "SHP-135568",
+    "issue": "charge_not_on_booking",
+    "decision": "pay_less",
+    "amount_to_pay": "520.00",
+    "summary": "The invoice adds fuel surcharge of 30.00, which is not on the booking.",
+    "actions": [
+      "Schedule the payment",
+      "Send a deduction notice to the carrier"
+    ],
+    "reply_to_carrier": "We will pay 520.00. We have not paid the fuel surcharge of 30.00 because it was not agreed on the booking."
+  },
+  {
+    "invoice_ref": "INV-391746",
+    "invoice_date": "2026-07-10",
+    "carrier": "Teasel Transport",
+    "shipment_ref": "SHP-620983",
+    "service": "full_load",
+    "agreed_price": "760.00",
+    "agreed_extras": [
+      "Tail-lift delivery: 35.00"
+    ],
+    "promised_date": "2026-07-08",
+    "delivered_date": "2026-07-09",
+    "proof_of_delivery": "signed",
+    "invoice_lines": [
+      "Full load delivery: 760.00",
+      "Tail-lift delivery: 35.00"
+    ],
+    "invoice_total": "795.00",
+    "carrier_note": "Delivery completed.",
+    "payment_shipment_ref": "SHP-620983",
+    "issue": "late_delivery",
+    "decision": "pay_less",
+    "amount_to_pay": "719.00",
+    "summary": "Delivered on 2026-07-09, after the promised date of 2026-07-08. A late delivery credit of 76.00 applies.",
+    "actions": [
+      "Schedule the payment",
+      "Send a deduction notice to the carrier"
+    ],
+    "reply_to_carrier": "We will pay 719.00. This is the invoice total less a late delivery credit of 76.00: delivery was due on 2026-07-08 and made on 2026-07-09."
+  },
+  {
+    "invoice_ref": "INV-057384",
+    "invoice_date": "2026-07-15",
+    "carrier": "Fernway Haulage",
+    "shipment_ref": "SHP-908215",
+    "service": "pallet",
+    "agreed_price": "350.00",
+    "agreed_extras": [
+      "Tail-lift delivery: 35.00"
+    ],
+    "promised_date": "2026-07-14",
+    "delivered_date": "2026-07-14",
+    "proof_of_delivery": "signed",
+    "invoice_lines": [
+      "Pallet delivery: 350.00",
+      "Tail-lift delivery: 55.00"
+    ],
+    "invoice_total": "405.00",
+    "carrier_note": "Signed for at the Hollowbrook depot by Petra Imlach.",
+    "payment_shipment_ref": "SHP-908215",
+    "issue": "charge_above_agreed",
+    "decision": "pay_less",
+    "amount_to_pay": "385.00",
+    "summary": "Tail-lift delivery is billed at 55.00. The booking agrees 35.00.",
+    "actions": [
+      "Schedule the payment",
+      "Send a deduction notice to the carrier"
+    ],
+    "reply_to_carrier": "We will pay 385.00. Tail-lift delivery was agreed at 35.00, not 55.00."
+  },
+  {
+    "invoice_ref": "INV-614029",
+    "invoice_date": "2026-07-16",
+    "carrier": "Quillon Road Freight",
+    "shipment_ref": "SHP-352671",
+    "service": "part_load",
+    "agreed_price": "610.00",
+    "agreed_extras": [],
+    "promised_date": "2026-07-15",
+    "delivered_date": "2026-07-15",
+    "proof_of_delivery": "signed",
+    "invoice_lines": [
+      "Part load delivery: 610.00"
+    ],
+    "invoice_total": "610.00",
+    "carrier_note": "This follows our earlier attempt on SHP-244903.",
+    "payment_shipment_ref": "SHP-352671",
+    "issue": "none",
+    "decision": "pay_in_full",
+    "amount_to_pay": "610.00",
+    "summary": "The invoice agrees with the booking. The delivery was on time.",
+    "actions": [
+      "Schedule the payment"
+    ],
+    "reply_to_carrier": "We will pay your invoice of 610.00 in full."
+  },
+  {
+    "invoice_ref": "INV-278513",
+    "invoice_date": "2026-07-20",
+    "carrier": "Teasel Transport",
+    "shipment_ref": "SHP-481306",
+    "service": "full_load",
+    "agreed_price": "1240.00",
+    "agreed_extras": [],
+    "promised_date": "2026-07-16",
+    "delivered_date": "2026-07-16",
+    "proof_of_delivery": "signed",
+    "invoice_lines": [
+      "Full load delivery: 1240.00",
+      "Waiting time: 60.00"
+    ],
+    "invoice_total": "1300.00",
+    "carrier_note": "Our driver waited at the Hollowbrook gate before unloading.",
+    "payment_shipment_ref": "SHP-481306",
+    "issue": "charge_not_on_booking",
+    "decision": "pay_less",
+    "amount_to_pay": "1240.00",
+    "summary": "The invoice adds waiting time of 60.00, which is not on the booking.",
+    "actions": [
+      "Schedule the payment",
+      "Send a deduction notice to the carrier",
+      "Ask the transport manager to approve the payment"
+    ],
+    "reply_to_carrier": "We will pay 1240.00. We have not paid the waiting time of 60.00 because it was not agreed on the booking."
+  },
+  {
+    "invoice_ref": "INV-930642",
+    "invoice_date": "2026-07-20",
+    "carrier": "Fernway Haulage",
+    "shipment_ref": "SHP-217954",
+    "service": "part_load",
+    "agreed_price": "440.00",
+    "agreed_extras": [
+      "Timed delivery: 25.00"
+    ],
+    "promised_date": "2026-07-17",
+    "delivered_date": "2026-07-17",
+    "proof_of_delivery": "signed",
+    "invoice_lines": [
+      "Part load delivery: 440.00",
+      "Timed delivery: 25.00"
+    ],
+    "invoice_total": "465.00",
+    "carrier_note": "Timed slot met.",
+    "payment_shipment_ref": "SHP-217954",
+    "issue": "none",
+    "decision": "pay_in_full",
+    "amount_to_pay": "465.00",
+    "summary": "The charges agree with the booking. The delivery was on time.",
+    "actions": [
+      "Schedule the payment"
+    ],
+    "reply_to_carrier": "We will pay your invoice of 465.00 in full."
+  },
+  {
+    "invoice_ref": "INV-465810",
+    "invoice_date": "2026-07-23",
+    "carrier": "Quillon Road Freight",
+    "shipment_ref": "SHP-846039",
+    "service": "full_load",
+    "agreed_price": "1320.00",
+    "agreed_extras": [],
+    "promised_date": "2026-07-20",
+    "delivered_date": "2026-07-22",
+    "proof_of_delivery": "signed",
+    "invoice_lines": [
+      "Full load delivery: 1320.00"
+    ],
+    "invoice_total": "1320.00",
+    "carrier_note": "Delivered by Corin Ashby.",
+    "payment_shipment_ref": "SHP-846039",
+    "issue": "late_delivery",
+    "decision": "pay_less",
+    "amount_to_pay": "1188.00",
+    "summary": "Delivered on 2026-07-22, after the promised date of 2026-07-20. A late delivery credit of 132.00 applies.",
+    "actions": [
+      "Schedule the payment",
+      "Send a deduction notice to the carrier",
+      "Ask the transport manager to approve the payment"
+    ],
+    "reply_to_carrier": "We will pay 1188.00. This is the invoice total less a late delivery credit of 132.00: delivery was due on 2026-07-20 and made on 2026-07-22."
+  },
+  {
+    "invoice_ref": "INV-182467",
+    "invoice_date": "2026-07-22",
+    "carrier": "Teasel Transport",
+    "shipment_ref": "SHP-563748",
+    "service": "pallet",
+    "agreed_price": "410.00",
+    "agreed_extras": [],
+    "promised_date": "2026-07-17",
+    "delivered_date": "2026-07-21",
+    "proof_of_delivery": "signed",
+    "invoice_lines": [
+      "Pallet delivery: 410.00"
+    ],
+    "invoice_total": "410.00",
+    "carrier_note": "No remarks.",
+    "payment_shipment_ref": "SHP-563748",
+    "issue": "late_delivery",
+    "decision": "pay_less",
+    "amount_to_pay": "369.00",
+    "summary": "Delivered on 2026-07-21, after the promised date of 2026-07-17. A late delivery credit of 41.00 applies.",
+    "actions": [
+      "Schedule the payment",
+      "Send a deduction notice to the carrier"
+    ],
+    "reply_to_carrier": "We will pay 369.00. This is the invoice total less a late delivery credit of 41.00: delivery was due on 2026-07-17 and made on 2026-07-21."
+  },
+  {
+    "invoice_ref": "INV-759031",
+    "invoice_date": "2026-07-24",
+    "carrier": "Fernway Haulage",
+    "shipment_ref": "SHP-094627",
+    "service": "part_load",
+    "agreed_price": "470.00",
+    "agreed_extras": [],
+    "promised_date": "2026-07-23",
+    "delivered_date": "2026-07-23",
+    "proof_of_delivery": "signed",
+    "invoice_lines": [
+      "Part load delivery: 470.00",
+      "Redelivery fee: 40.00"
+    ],
+    "invoice_total": "510.00",
+    "carrier_note": "Delivery completed.",
+    "payment_shipment_ref": "SHP-094627",
+    "issue": "charge_not_on_booking",
+    "decision": "pay_less",
+    "amount_to_pay": "470.00",
+    "summary": "The invoice adds redelivery fee of 40.00, which is not on the booking.",
+    "actions": [
+      "Schedule the payment",
+      "Send a deduction notice to the carrier"
+    ],
+    "reply_to_carrier": "We will pay 470.00. We have not paid the redelivery fee of 40.00 because it was not agreed on the booking."
+  }
+]

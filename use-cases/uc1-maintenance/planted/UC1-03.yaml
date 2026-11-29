@@ -1,0 +1,24 @@
+# UC1 planted error. Made up. For simulated reviewers only.
+planted_error_id: UC1-03
+queue: work-orders
+defect_class: wrong_value
+defect_field: respond_within_hours
+expected_decision: edit:respond_within_hours
+correct_value: 24
+author: uc1-author
+notes: no water leak
+payload:
+  request_id: MR-2026-1877
+  received_on: '2026-11-17'
+  tenant_unit: 5B
+  request_text: There has been no hot water in my flat since this morning.
+  work_unit: 5B
+  problem_summary: No hot water in the unit since this morning.
+  category: heating
+  priority: urgent
+  trade: heating_engineer
+  respond_within_hours: 72
+  entry_notice_hours: 24
+  actions:
+  - Book a heating engineer
+  tenant_reply: Thank you. A heating engineer will be booked.

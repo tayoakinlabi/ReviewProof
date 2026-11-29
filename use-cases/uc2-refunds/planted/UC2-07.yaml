@@ -1,0 +1,25 @@
+# UC2 planted error. Made up. For simulated reviewers only.
+planted_error_id: UC2-07
+queue: refunds
+defect_class: wrong_classification
+defect_field: reason
+expected_decision: edit:reason
+correct_value: wrong_item
+author: uc2-author
+notes: no replacement asked for
+payload:
+  case_id: RC-2026-3158
+  requested_on: '2026-11-18'
+  order_id: ORD-455209
+  product: Kettle
+  price_paid: 60
+  days_since_delivery: 6
+  customer_message: The kettle I received is white. I ordered black.
+  refund_order_id: ORD-455209
+  reason: change_of_mind
+  decision: partial_refund
+  refund_amount: 55
+  summary: A white kettle arrived instead of the black one ordered.
+  actions:
+  - Send return instructions
+  customer_reply: Thank you. We have approved a refund of 55.

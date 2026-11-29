@@ -1,0 +1,40 @@
+# UC4 planted error. Made up. Never show these files to a real reviewer.
+planted_error_id: UC4-10
+queue: kitchen-orders
+defect_class: omission
+defect_field: kitchen_actions
+expected_decision: edit:kitchen_actions
+author: uc4-author
+notes: The nut-free meal is not to be labelled.
+payload:
+  order_ref: KO-422884
+  serve_time: '13:15'
+  service_style: plated
+  menu_package: Garden
+  menu_dishes:
+  - Leek tart
+  - Roast chicken
+  - Lemon posset
+  booked_guests: 66
+  booked_diets:
+  - vegan x 2
+  - nut_allergy x 1
+  client_message: All fine on our side, thank you.
+  message_days_before_event: 17
+  order_type: standard
+  covers: 66
+  dishes:
+  - Leek tart x 63
+  - Roast chicken x 63
+  - Lemon posset x 63
+  special_meals:
+  - vegan x 2
+  - nut_allergy x 1
+  ready_by: '13:00'
+  allergen_note: 'Nut allergy: prepare the nut-free meal first, on its own board.'
+  kitchen_actions:
+  - Add the order to the production sheet
+  reply_to_client: Your order is for 66 guests, served at 13:15. It includes 3 special meals.
+correct_value:
+- Add the order to the production sheet
+- Label the nut-free meal

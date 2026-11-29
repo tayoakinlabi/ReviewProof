@@ -1,0 +1,35 @@
+{
+  "order_ref": "KO-418207",
+  "serve_time": "13:00",
+  "service_style": "plated",
+  "menu_package": "Garden",
+  "menu_dishes": [
+    "Leek tart",
+    "Roast chicken",
+    "Lemon posset"
+  ],
+  "booked_guests": 60,
+  "booked_diets": [
+    "vegetarian x 4",
+    "gluten_free x 2"
+  ],
+  "client_message": "Hello, good news: more colleagues can come. We will now be 62 guests. Thank you.",
+  "message_days_before_event": 9,
+  "order_type": "standard",
+  "covers": 62,
+  "dishes": [
+    "Leek tart x 56",
+    "Roast chicken x 56",
+    "Lemon posset x 56"
+  ],
+  "special_meals": [
+    "vegetarian x 4",
+    "gluten_free x 2"
+  ],
+  "ready_by": "12:45",
+  "allergen_note": "No nut allergy listed.",
+  "kitchen_actions": [
+    "Add the order to the production sheet"
+  ],
+  "reply_to_client": "Your order is for 62 guests, served at 13:00. It includes 6 special meals."
+}
