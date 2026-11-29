@@ -30,10 +30,15 @@ ReviewProof cannot enforce most of these. Your application must.
    Where `ReviewedTool` or `gate` submits for you, give `enqueue_for(ticket, reviewer)` instead
    of `enqueue(ticket)`, and you are told who. **ReviewProof does not enforce this:**
    `shown()` and `decided()` accept any reviewer. The report counts planted items that were
-   shown to someone other than the one named. **Pass tickets on only when you must.** Move
-   together those that arrived together, keep giving `submit()` and your `reviewer` function
-   the **first** name, and expect that the new person may have met a planted error before.
-   Such a second sight is left out of scores and counted as a repeat. ReviewProof cannot
+   shown to someone other than the one named.
+
+   **Pass tickets on only when you must,** by a rule that treats every ticket alike, such as
+   moving all of a person's waiting tickets. **You do not need to know which tickets arrived
+   together,** and should not record it for this. Keep giving `submit()` and your `reviewer`
+   function the **first** name. With a key, as `ReviewedTool` uses, a repeated submission
+   gives back the same tickets, still with that name, so **ignore a ticket you already have,** or
+   the repeat would take it back. Expect that the new person may have met a planted error
+   before. Such a second sight is left out of scores and counted as a repeat. ReviewProof cannot
    suggest a safe person: an answer about one ticket that depended on whether it is planted
    would show which it is.
 8. **Keep reviewers away from both database files.** `planted.db` is the restricted one: give

@@ -18,6 +18,8 @@ from conformance import PROPOSAL, AdapterConformance, Harness, World
 
 from reviewproof import CallState, GuardError, OversightError, Ticket
 from reviewproof.adapters.tool import NOT_APPROVED, ReviewedTool, ReviewPending
+from reviewproof.metrics.projection import load
+from reviewproof.report import build
 
 
 class _Pause(Exception):
@@ -325,6 +327,84 @@ def test_enqueue_still_gets_the_ticket_alone(world):
 def test_exactly_one_way_of_handing_over_is_accepted(world, hand_over, message):
     with pytest.raises(OversightError, match=message):
         tool_with(world, **hand_over)
+
+
+# ----------------------------------------------------------------- passing tickets on (ADR-014)
+
+
+def desk_tool(world, handed, **options):
+    """A tool whose application keeps who holds each ticket, and no key or grouping."""
+
+    def enqueue_for(ticket, reviewer):
+        world.queue.setdefault(ticket.token, ticket.payload)
+        handed.append((ticket.token, reviewer))
+
+    return tool_with(world, enqueue_for=enqueue_for, reviewer=lambda key: "r-named", **options)
+
+
+@pytest.mark.req("REQ-066")
+@pytest.mark.parametrize("first", ["real", "planted"])
+@pytest.mark.parametrize("decision", ["approve", "edit"])
+@pytest.mark.parametrize("moved", [("real",), ("planted",), ("real", "planted")], ids="-".join)
+def test_a_pair_moved_apart_still_runs_the_real_action_once(world, moved, decision, first):
+    handed, edits = [], []
+
+    def approved_payload(key, proposal):
+        return next(edited for shown, edited in edits if shown == proposal)
+
+    tool = desk_tool(world, handed, approved_payload=approved_payload)
+    tool.submit("k", PROPOSAL)
+    tokens = dict(zip(("real", "planted"), world.tickets(), strict=True))
+    holder = dict(handed)
+    for which in moved:
+        holder[tokens[which]] = f"r-for-the-{which}-one"
+    for which in (first, "planted" if first == "real" else "real"):
+        token = tokens[which]
+        shown, who = dict(world.queue[token]), holder[token]
+        final = {**shown, "root_cause": f"Checked by {who}"} if decision == "edit" else None
+        world.reviews.shown(token, who)
+        world.reviews.decided(token, who, decision, final_payload=final)
+        world.reviews.settle(token, final or shown)
+        if final:
+            edits.append((shown, final))
+        if which == first == "planted":  # the real one still waits, whoever holds it
+            assert tool.state("k") is CallState.WAITING
+    tool.submit("k", PROPOSAL)  # as a resumed agent does
+    assert len({token for token, _ in handed}) == 2
+    assert tool.run("k", PROPOSAL).executed
+    [written] = world.written
+    assert written["record_id"] == PROPOSAL["record_id"]
+    if decision == "edit":
+        assert written["root_cause"] == f"Checked by {holder[tokens['real']]}"
+    else:
+        assert written == PROPOSAL
+    assert world.deployment.verify().ok
+    deployment = world.deployment
+    projection = load(deployment.db, deployment.planted_db)
+    report = build(projection, deployment.config, deployment.planted_db)
+    assert report.queues[0].routing.elsewhere == (1 if "planted" in moved else 0)
+
+
+@pytest.mark.req("REQ-047", "REQ-065")
+def test_a_repeat_would_take_back_a_passed_on_ticket_unless_it_is_ignored(world):
+    handed = []
+    tool = desk_tool(world, handed)
+    tool.submit("k", PROPOSAL)
+    tokens = sorted(token for token, _ in handed)
+    ignores = dict(handed)  # keeps who holds a ticket it already has
+    stores = dict(handed)  # stores the name it is given, every time
+    for held in (ignores, stores):
+        held.update(dict.fromkeys(tokens, "r-second"))  # passed on, still waiting
+    handed.clear()
+    events = world.events()
+    tool.submit("k", PROPOSAL)
+    assert sorted(handed) == [(token, "r-named") for token in tokens]
+    assert world.events() == events
+    for token, who in handed:
+        ignores.setdefault(token, who)
+        stores[token] = who
+    assert set(ignores.values()) == {"r-second"}
+    assert set(stores.values()) == {"r-named"}
 
 
 # ----------------------------------------------------------------- keeping edits (ADR-011)

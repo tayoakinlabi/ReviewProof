@@ -2,6 +2,8 @@
 
 - **Status:** Accepted
 - **Date:** 2026-11-28
+- **Amended:** 2026-11-29 (advice on passing tickets on, by
+  [ADR-014](0014-passing-tickets-on.md))
 
 ## Context
 
@@ -136,6 +138,8 @@ out of scores and counted as a repeat, and 0.3.0's report counts planted items s
 else ([ADR-012](0012-changes-from-the-third-use-case.md)). **ReviewProof cannot suggest a safe
 person:** any answer about one ticket that depended on whether it is planted would show which
 it is.
+
+*[ADR-014](0014-passing-tickets-on.md) replaces "move together those that arrived together".*
 
 The Pydantic AI guide gains one line on Windows path length. Its advice not to resume a stopped
 run stays: it is the cautious one.

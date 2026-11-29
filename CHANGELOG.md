@@ -41,7 +41,8 @@ reviewed them, and they have not been tested with independent reviewers or on a 
   reviewer.
 - The guides say how to change the version, what to do with items still waiting, how to pass
   tickets on, and that Windows path length can stop Pydantic AI installing. See
-  [ADR-013](docs/adr/0013-changes-from-the-fourth-use-case.md).
+  [ADR-013](docs/adr/0013-changes-from-the-fourth-use-case.md) and, on passing tickets on,
+  [ADR-014](docs/adr/0014-passing-tickets-on.md).
 - **Show reviewers no counts of items.** A count of items waiting, in a batch, decided or saved
   can show how many items are planted, or which, whether or not planted items are in it. The
   integration guide, deployment duty DEP-003 and test script MT-004 now say so. ReviewProof

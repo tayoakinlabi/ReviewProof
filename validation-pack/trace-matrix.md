@@ -9,7 +9,7 @@ passed: for that, make a record from a test run, as the
 Nor does a tag show that the tests are enough for your use. The deployment duties have
 no tests here: they are yours to test.
 
-67 requirements, 323 tagged tests. A test may cover several requirements, and may run with several inputs.
+67 requirements, 325 tagged tests. A test may cover several requirements, and may run with several inputs.
 
 ## REQ-001
 
@@ -553,6 +553,8 @@ When a submission is repeated with the same key, target, content and reviewer, r
 - [`tests/gate1/test_paused_agents.py`](../tests/gate1/test_paused_agents.py)
   - `test_a_key_cannot_be_used_for_anything_else`
   - `test_repeating_a_key_returns_the_same_tickets_and_draws_once`
+- [`tests/test_adapter_tool.py`](../tests/test_adapter_tool.py)
+  - `test_a_repeat_would_take_back_a_passed_on_ticket_unless_it_is_ignored`
 
 ## REQ-048
 
@@ -775,6 +777,7 @@ Keep with a planted error drafted this way a record of its origin and of both ch
 Where an application asks to be told, hand over each ticket together with the reviewer named for its submission, and put neither the reviewer nor the key on the ticket.
 
 - [`tests/test_adapter_tool.py`](../tests/test_adapter_tool.py)
+  - `test_a_repeat_would_take_back_a_passed_on_ticket_unless_it_is_ignored`
   - `test_enqueue_for_is_told_the_submissions_reviewer_with_each_ticket`
   - `test_without_a_reviewer_function_enqueue_for_is_told_none`
 - [`tests/test_adapters.py`](../tests/test_adapters.py)
@@ -784,6 +787,8 @@ Where an application asks to be told, hand over each ticket together with the re
 
 In the report, say how many planted items were shown to someone other than the reviewer named when they were submitted, and how many could be checked.
 
+- [`tests/test_adapter_tool.py`](../tests/test_adapter_tool.py)
+  - `test_a_pair_moved_apart_still_runs_the_real_action_once`
 - [`tests/test_report.py`](../tests/test_report.py)
   - `test_a_voided_planted_error_is_still_counted`
   - `test_an_item_shown_to_someone_else_is_counted_once_decided_or_not`
